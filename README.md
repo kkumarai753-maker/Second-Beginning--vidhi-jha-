@@ -16,7 +16,7 @@ Open the address shown by your development environment (locally, `http://localho
 npm run build
 ```
 
-The build validates local assets, image descriptions, section targets, duplicate IDs, JavaScript syntax and deployment configuration. Static output is already in `dist/`.
+The build validates local assets, image descriptions, section targets, duplicate IDs, JavaScript syntax and deployment configuration, and runs six enquiry-link and filter tests. Static output is already in `dist/`.
 
 ## Deploy
 
@@ -29,8 +29,9 @@ This is a **client-review preview**. Both HTML metadata and deployment response 
 - One responsive homepage, with Vidhi Jha featured in the hero.
 - Original navy-and-gold SB logo, with its wording and colours unchanged.
 - Community story, four experience themes, real event photographs, past programme highlights, founder introduction, FAQ and contact options.
-- Mobile navigation, accessible native photo dialogs, category filters and an enquiry dialog.
-- Enquiry form opens a prepared draft in the visitor's email app; it does not send mail, claim a registration, or store personal information.
+- Mobile navigation, clickable experience details, accessible photo dialogs, a click-open category filter, keyword search, result counts and reset controls.
+- Floating and contact-section WhatsApp links use the brochure number, +91 93090 19127.
+- The enquiry dialog prepares a WhatsApp or email draft with the visitor’s selected interest and optional name. It does not send messages, claim a registration, or save personal information.
 - A simple privacy page reflecting the implemented behaviour.
 - A minimal local preview server and source validation command.
 
@@ -48,7 +49,9 @@ Source materials with private personal addresses or unrelated biographies are in
 | --- | --- |
 | `dist/index.html` | Homepage copy, section order, contact details and semantic markup |
 | `dist/styles.css` | Layout, navy/gold palette, typography and responsive breakpoints |
-| `dist/app.js` | Navigation, dialogs, photo viewer and gallery filters |
+| `dist/app.js` | Navigation, experience and enquiry dialogs, photo viewer and gallery filters |
+| `dist/site-utils.js` | Contact destinations, encoded enquiry links and category/search matching |
+| `tests/site-utils.test.mjs` | Enquiry encoding, destination and combined-filter tests |
 | `dist/privacy.html` | Privacy information |
 | `dist/assets/` | Published website media |
 | `scripts/check.mjs` | Asset/link/syntax validation |

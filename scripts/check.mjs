@@ -21,6 +21,8 @@ for (const page of pages) {
   }
 }
 execFileSync(process.execPath,['--check',path.join(root,'app.js')]);
+execFileSync(process.execPath,['--check',path.join(root,'site-utils.js')]);
+execFileSync(process.execPath,['--test','tests/site-utils.test.mjs'],{stdio:'inherit'});
 JSON.parse(await fs.readFile('vercel.json','utf8'));
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log('Validated HTML assets, image descriptions, section links, unique IDs, JavaScript syntax and deployment config.');

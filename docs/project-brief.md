@@ -66,11 +66,11 @@ The design is original. No competitor photographs, branding, site markup or test
 3. **Contact:** confirm the brochure phone and email as the current public contact. A separate invitation contains a different contact number; the current site consistently uses the brochure's named founder contact.
 4. **Events:** provide the next confirmed dates, venues, capacity, registration rules and cancellation information. Past events are not relabelled as upcoming.
 5. **Founder and images:** approve the AI-assisted portrait's likeness, the short founder description and the selected public community photographs. Supply the original full-resolution logo file if available.
-6. **Language and operations:** English/Hindi/Marathi priorities; who updates events; whether a later version needs enquiry storage, WhatsApp membership links, payments or a member portal.
+6. **Language and operations:** English/Hindi/Marathi priorities; who updates events; whether a later version needs enquiry storage, WhatsApp API automation, payments or a member portal.
 
 ## Boundaries in this first version
 
-No invented membership numbers, earnings claims, clinical service promises, testimonial quotes, JCI affiliation or partner badges. The founder biography mentions work with several organisations, but that is not evidence that they endorse this community. No donation, payment or member-login feature has been assumed. The contact form prepares an email on the visitor's device and does not submit to a server.
+No invented membership numbers, earnings claims, clinical service promises, testimonial quotes, JCI affiliation or partner badges. The founder biography mentions work with several organisations, but that is not evidence that they endorse this community. No donation, payment or member-login feature has been assumed. The enquiry dialog prepares a WhatsApp or email draft. The visitor reviews and sends it in the chosen app. The website does not store enquiries or send messages through an API. Basic WhatsApp click-to-chat uses the brochure number; the client should confirm it is their active WhatsApp account.
 
 ## Repository and deployment
 
@@ -78,3 +78,7 @@ No invented membership numbers, earnings claims, clinical service promises, test
 - Implementation: static HTML/CSS/JavaScript, no external packages or database.
 - Target: a Vercel preview in the owner's SunriseTech team.
 - Search indexing: disabled for client review. Final publication/domain decisions remain separate from approving this preview.
+
+## November 22 interaction update
+
+The site has **two pages**: a homepage with seven content sections, and Privacy. Four experience cards open activity details before offering an enquiry. Community moments have a click-open category filter, combined keyword search, count, empty state and reset action. WhatsApp appears as a floating button, a contact link and a personalised enquiry draft. These interactions are parts of the homepage, not additional pages.

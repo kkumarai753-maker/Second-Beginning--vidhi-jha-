@@ -19,6 +19,53 @@ dialog{border:0;color:var(--ink);padding:0;max-height:90dvh;box-shadow:0 25px 10
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important;animation:none!important}.button:hover,.image-button:hover img{transform:none}}
 
 /* Readability refinements for the community audience. */
+.experience-card{position:relative;transition:background .2s}
+.experience-card:hover{background:#eaf0e6}
+.experience-card:focus-within{outline:3px solid #2a6f88;outline-offset:8px}
+.experience-trigger::after{content:'';position:absolute;inset:0}
+.moments-toolbar{display:flex;align-items:stretch;gap:22px;margin-bottom:17px;position:relative;z-index:3}
+.filter-disclosure{position:relative;flex:0 0 280px;border:1px solid #c5cdc8;border-radius:9px;background:white}
+.filter-disclosure>summary{padding:14px 18px;min-height:78px;gap:13px;font-size:15px;line-height:1.4}
+.filter-disclosure>summary>span{flex:1}
+.filter-disclosure>summary .icon{width:22px;height:22px;color:var(--ink);transform:none}
+.filter-disclosure[open]>summary .filter-chevron{transform:rotate(180deg)}
+#current-filter{display:block;color:var(--ink-soft);font-size:13px;font-weight:400;margin-top:4px}
+.filter-panel{position:absolute;left:-1px;top:calc(100% + 8px);width:330px;max-width:calc(100vw - 40px);background:white;border:1px solid #c5cdc8;border-radius:10px;padding:22px;box-shadow:0 14px 35px #102c431f}
+.filter-panel label,.moment-search label{display:block;font-size:14px;font-weight:700;line-height:1.4;margin-bottom:8px}
+.filter-panel select,.moment-search input{width:100%;min-height:48px;border:1px solid #bbc7c5;border-radius:6px;background:white;color:var(--ink);padding:11px 13px;font-size:16px;line-height:1.4}
+.filter-actions{display:flex;gap:20px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.filter-actions .text-link{font-size:13px}
+.moment-search{flex:1;min-width:0}
+.moment-search input::placeholder{color:#64737b;opacity:1}
+.filter-status{font-size:14px;margin-bottom:24px;color:var(--ink-soft)}
+.empty-moments{padding:42px 25px;text-align:center;border:1px dashed #bcc8bf;border-radius:12px;background:var(--warm)}
+.empty-moments[hidden]{display:none}
+.empty-moments p{margin:14px 0;font-size:16px}
+.experience-dialog{width:min(590px,calc(100% - 32px));background:var(--warm)}
+.experience-dialog h2{font-size:43px;margin-bottom:22px}
+.experience-dialog p:not(.eyebrow){font-size:16px;line-height:1.8}
+.experience-dialog ul{margin:24px 0;padding-left:23px;color:var(--ink);font-size:16px}
+.experience-dialog li{padding:5px 0 5px 5px}
+.experience-dialog .experience-availability{border-top:1px solid var(--line);padding-top:19px;margin-bottom:25px;color:var(--ink-soft);font-size:14px}
+.button-whatsapp{background:#176a48;border-color:#176a48}
+.button-whatsapp:hover{background:#105337;border-color:#105337}
+.button-outline{background:white;border-color:#a5b4b8;color:var(--ink)}
+.button-outline:hover{background:#eaf0ec}
+.interest-dialog form .button-outline{margin-top:12px}
+.whatsapp-float{position:fixed;right:24px;bottom:24px;z-index:30;display:inline-flex;align-items:center;gap:9px;min-height:52px;background:#176a48;color:white;padding:13px 20px;border:1px solid #ffffff80;border-radius:40px;box-shadow:0 5px 20px #102c4325;font-size:14px;font-weight:700;text-decoration:none}
+.whatsapp-float:hover{background:#105337}
+.whatsapp-float .icon{width:25px;height:25px}
+.site-footer{padding-bottom:75px}
+@media(max-width:760px){
+ .moments-toolbar{flex-direction:column;gap:20px}
+ .filter-disclosure{flex-basis:auto;width:100%}
+ .filter-disclosure>summary{min-height:73px}
+ .filter-panel{width:calc(100% + 2px);max-width:none}
+ .moment-search input{font-size:16px}
+ .whatsapp-float{right:16px;bottom:max(16px,env(safe-area-inset-bottom));padding:11px 17px;min-height:49px}
+ .experience-dialog h2{font-size:36px;margin-right:12px}
+ .experience-dialog .eyebrow{margin-right:20px;font-size:10px}
+}
 .eyebrow,.hero .eyebrow,.contact-card .eyebrow,.interest-dialog .eyebrow{font-size:12px}
 .hero .little-sun{width:27px;height:27px;color:var(--gold-deep)}
 .values-ribbon .ribbon-flower{width:24px;height:24px;color:#d3b67d;stroke-width:1.3}
