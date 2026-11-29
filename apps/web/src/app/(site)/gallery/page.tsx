@@ -1,0 +1,20 @@
+import type { Metadata } from "next";
+import { PageHero, CtaBand } from "@/components/site/blocks";
+import { Gallery } from "@/components/site/gallery";
+import { getSite } from "@/lib/api";
+
+export const metadata: Metadata = { title: "Gallery" };
+export const revalidate = 60;
+
+export default async function GalleryPage() {
+  const site = await getSite();
+  return (
+    <>
+      <PageHero eyebrow="Gallery" title="Memories we’re making together" text="Tap any photo to see it larger." />
+      <section className="container-page py-24">
+        <Gallery images={site.gallery} layout="grid" />
+      </section>
+      <CtaBand whatsappNumber={site.settings.whatsappNumber} />
+    </>
+  );
+}

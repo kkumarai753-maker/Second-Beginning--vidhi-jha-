@@ -1,60 +1,61 @@
-# Second Beginning — homepage preview
+# Second Beginning — website & admin
 
-A responsive, accessible homepage concept for the women's community founded by Vidhi Jha in Nagpur. Built from the client's supplied logo, programme material, founder biography and community photographs.
+Full-stack website for **Second Beginning Welfare Foundation**, a community for women 50+ in Nagpur
+(Section 8 company, CIN U88100ME2026NPL476340 · NGO DARPAN MH/2026/1186341).
 
-## Run
+## What's inside
 
-Node.js 20 or newer; no third-party packages or install step are required.
+| Folder | What it is | Tech |
+| --- | --- | --- |
+| `apps/web` | Public website + admin panel (`/admin`) | Next.js 15, TypeScript, Tailwind CSS 4, shadcn/ui (Radix), Lucide icons, Motion, Recharts |
+| `apps/api` | REST API, WhatsApp webhook, background jobs | Node.js, Express 5, TypeScript, Prisma 6 + PostgreSQL, Redis cache, BullMQ |
+| `legacy/static-preview` | The earlier static homepage preview (22 Nov 2026), kept for reference | HTML/CSS/JS |
+
+### Website
+Home (video hero, founder, journey timeline, news, voices, team), About, Activities, Events (RSVP),
+Gallery (lightbox), News (press clippings), Join (3-step form), Contact. Mobile-first, works on phones,
+tablets, laptops and desktops; “Bigger text” toggle for older readers; reduced-motion support.
+
+**Only real photographs and videos are used** — event photos, video stills and newspaper clippings supplied
+by the client. No AI-generated images.
+
+### WhatsApp
+- Floating WhatsApp helper with ready-made messages, WhatsApp buttons across the site (Vidhi Jha, +91 93090 19127).
+- After joining / RSVP / contact, the visitor can continue on WhatsApp with their reference number.
+- If the API/database is not connected, every form **falls back to a pre-filled WhatsApp message**, so no enquiry is lost.
+- Optional WhatsApp Cloud API (Meta): automatic welcome template, admin alerts, event reminders 24 h before
+  (BullMQ delayed jobs), and a webhook that turns incoming WhatsApp messages into enquiries in the admin panel.
+
+### Admin panel (`/admin`)
+Dashboard with live charts (enquiries over 30 days, sources, pipeline, interests, areas), members & enquiries
+(search, filters, status, notes, one-click WhatsApp reply, CSV export), events manager with RSVP lists,
+team & member stories, and website settings (phone, fee, socials, director’s message) — no code needed.
+
+## Run locally
 
 ```sh
-npm run dev
+docker compose up -d                      # Postgres 16 + Redis 7
+cd apps/api && cp .env.example .env && npm install
+npx prisma migrate deploy && npm run seed && npm run dev      # API on :4000
+cd ../web && npm install && npm run dev                       # website on :3000
 ```
+Admin login uses `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `apps/api/.env`.
 
-Open the address shown by your development environment (locally, `http://localhost:3000`). Set `PORT` if another port is needed.
+## Deploy (Vercel)
 
-```sh
-npm run build
-```
+Two Vercel projects from this repo:
 
-The build validates local assets, image descriptions, section targets, duplicate IDs, JavaScript syntax and deployment configuration, and runs six enquiry-link and filter tests. Static output is already in `dist/`.
+1. **Website** — Root Directory `apps/web`, framework Next.js.
+   Env: `API_URL` (the API project URL), `NEXT_PUBLIC_WHATSAPP_NUMBER=919309019127`,
+   `NEXT_PUBLIC_SITE_URL`, and `NEXT_PUBLIC_ALLOW_INDEXING=true` only when the client approves public launch
+   (until then pages are `noindex`).
+2. **API** — Root Directory `apps/api` (uses `apps/api/vercel.json`; the build runs migrations and the seed).
+   Env: `DATABASE_URL` and `DIRECT_URL` (Postgres, e.g. Supabase pooler; add `?schema=...` if sharing a database),
+   `JWT_SECRET`, `CORS_ORIGIN` (website URL), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, optional `REDIS_URL` and `WHATSAPP_*`.
 
-## Deploy
+On Vercel’s serverless functions, notification jobs run inline. For delayed event reminders, set `REDIS_URL`
+(e.g. Upstash) and run `npm run worker` on an always-on host (Railway/Render), with `RUN_WORKER=false` on the API.
 
-Import `kkumarai753-maker/Second-Beginning--vidhi-jha-` into the intended Vercel team. The checked-in `vercel.json` selects **Other / static**, runs `npm run build`, and serves `dist/`.
-
-This is a **client-review preview**. Both HTML metadata and deployment response headers currently request `noindex, nofollow`. Remove both only when the client approves a public launch. Do not introduce a custom domain or change deployment protection without the owner's instruction.
-
-## Included
-
-- One responsive homepage, with Vidhi Jha featured in the hero.
-- Original navy-and-gold SB logo, with its wording and colours unchanged.
-- Community story, four experience themes, real event photographs, past programme highlights, founder introduction, FAQ and contact options.
-- Mobile navigation, clickable experience details, accessible photo dialogs, a click-open category filter, keyword search, result counts and reset controls.
-- Floating and contact-section WhatsApp links use the brochure number, +91 93090 19127.
-- The enquiry dialog prepares a WhatsApp or email draft with the visitor’s selected interest and optional name. It does not send messages, claim a registration, or save personal information.
-- A simple privacy page reflecting the implemented behaviour.
-- A minimal local preview server and source validation command.
-
-## Content and media
-
-`docs/project-brief.md` records confirmed facts, source decisions, design rationale and questions for the client. `docs/asset-provenance.md` maps public media to the supplied references.
-
-The founder portrait is AI-assisted, derived from the photo explicitly labelled **Vidhi Jha** in the supplied biography. Her approval of the likeness is needed before a final brand launch. Community photographs are originals; no synthetic crowd or invented testimonial is used.
-
-Source materials with private personal addresses or unrelated biographies are intentionally not in this public repository. The full reference archive belongs in the client's private project handoff.
-
-## Editing
-
-| File | Purpose |
-| --- | --- |
-| `dist/index.html` | Homepage copy, section order, contact details and semantic markup |
-| `dist/styles.css` | Layout, navy/gold palette, typography and responsive breakpoints |
-| `dist/app.js` | Navigation, experience and enquiry dialogs, photo viewer and gallery filters |
-| `dist/site-utils.js` | Contact destinations, encoded enquiry links and category/search matching |
-| `tests/site-utils.test.mjs` | Enquiry encoding, destination and combined-filter tests |
-| `dist/privacy.html` | Privacy information |
-| `dist/assets/` | Published website media |
-| `scripts/check.mjs` | Asset/link/syntax validation |
-| `vercel.json` | Static deployment and preview indexing configuration |
-
-Before launch, confirm the contact details, eligibility, membership process, fee structure, upcoming calendar and final image permissions with Vidhi ji. Do not replace these with Sunrise Tech Origin's contact details: the two brands are distinct.
+## Still needed from the client
+Membership fee · upcoming event dates & venues · photos/bios for office bearers · Facebook & WhatsApp-community links ·
+member testimonials · approval of founder photo and public launch · confirm audience wording (50+ vs 40+).

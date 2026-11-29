@@ -1,0 +1,120 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Second Beginning brand — colours sampled from the butterfly-woman logo */
+:root {
+  --radius: 1rem;
+  --background: #fbf8f3;
+  --foreground: #241b2e;
+  --card: #ffffff;
+  --card-foreground: #241b2e;
+  --popover: #ffffff;
+  --popover-foreground: #241b2e;
+  --primary: #3c1854;
+  --primary-foreground: #ffffff;
+  --secondary: #efe8f7;
+  --secondary-foreground: #3c1854;
+  --muted: #f4f0f8;
+  --muted-foreground: #5f566b;
+  --accent: #184830;
+  --accent-foreground: #ffffff;
+  --destructive: #b42318;
+  --border: #e6ddef;
+  --input: #d6cbe2;
+  --ring: #846ca8;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 6px);
+
+  --color-plum-950: #1f0d2e;
+  --color-plum-900: #2a1240;
+  --color-plum-800: #3c1854;
+  --color-plum-700: #54306c;
+  --color-plum-500: #846ca8;
+  --color-lavender-300: #c0a8e4;
+  --color-lavender-200: #ddd0ef;
+  --color-lavender-100: #efe8f7;
+  --color-lavender-50: #f8f4fc;
+  --color-forest-900: #0f3020;
+  --color-forest-800: #184830;
+  --color-forest-600: #22603f;
+  --color-forest-100: #e3efe8;
+  --color-cream: #fbf8f3;
+  --color-whatsapp: #1fa855;
+
+  --font-sans: "Mulish Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, serif;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    /* comfortable reading size for a 50+ audience; A/A+ toggle scales this */
+    font-size: 106.25%;
+    scroll-behavior: smooth;
+  }
+  html[data-text="large"] {
+    font-size: 118.75%;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    line-height: 1.65;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif text-balance;
+    letter-spacing: -0.01em;
+  }
+  ::selection {
+    background: var(--color-lavender-300);
+    color: var(--color-plum-950);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+@utility container-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 76rem;
+  padding-inline: 1.25rem;
+  @media (min-width: 768px) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility eyebrow {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}

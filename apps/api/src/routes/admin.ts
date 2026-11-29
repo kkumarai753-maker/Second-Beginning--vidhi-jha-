@@ -1,0 +1,335 @@
+import { Router } from "express";
+import bcrypt from "bcryptjs";
+import rateLimit from "express-rate-limit";
+import { z } from "zod";
+import { Prisma } from "@prisma/client";
+import { prisma } from "../lib/prisma";
+import { env } from "../env";
+import { invalidate, CACHE_KEYS } from "../lib/cache";
+import { ADMIN_COOKIE, requireAdmin, signAdmin } from "../middleware/auth";
+import { ah, slugify, SETTING_KEYS } from "../lib/util";
+import { waLink } from "../lib/whatsapp";
+
+export const adminRouter = Router();
+
+const cookieOpts = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: env.NODE_ENV === "production",
+  maxAge: 7 * 24 * 3600 * 1000,
+  path: "/",
+};
+
+/* ---------- Auth ---------- */
+adminRouter.post(
+  "/login",
+  rateLimit({ windowMs: 15 * 60 * 1000, limit: 10 }),
+  ah(async (req, res) => {
+    const { email, password } = z.object({ email: z.string().email(), password: z.string().min(1) }).parse(req.body);
+    const user = await prisma.adminUser.findUnique({ where: { email: email.toLowerCase() } });
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+      return res.status(401).json({ error: "Wrong email or password" });
+    }
+    const token = signAdmin({ sub: user.id, email: user.email, name: user.name });
+    res.cookie(ADMIN_COOKIE, token, cookieOpts).json({ name: user.name, email: user.email });
+  }),
+);
+
+adminRouter.post("/logout", (_req, res) => {
+  res.clearCookie(ADMIN_COOKIE, { path: "/" }).json({ ok: true });
+});
+
+adminRouter.use(requireAdmin);
+
+adminRouter.get("/me", (req, res) => res.json((req as unknown as { admin: unknown }).admin));
+
+/* ---------- Dashboard overview ---------- */
+adminRouter.get(
+  "/overview",
+  ah(async (_req, res) => {
+    const now = new Date();
+    const start30 = new Date(now);
+    start30.setDate(now.getDate() - 29);
+    start30.setHours(0, 0, 0, 0);
+    const weekAgo = new Date(now.getTime() - 7 * 24 * 3600_000);
+
+    const [total, newWeek, members, upcoming, rsvps, last30, byStatus, bySource, recent, notifications, allInterests, areas] =
+      await Promise.all([
+        prisma.enquiry.count(),
+        prisma.enquiry.count({ where: { createdAt: { gte: weekAgo } } }),
+        prisma.enquiry.count({ where: { status: "MEMBER" } }),
+        prisma.event.count({ where: { isPublished: true, OR: [{ startsAt: null }, { startsAt: { gte: now } }] } }),
+        prisma.eventRsvp.count(),
+        prisma.enquiry.findMany({ where: { createdAt: { gte: start30 } }, select: { createdAt: true } }),
+        prisma.enquiry.groupBy({ by: ["status"], _count: true }),
+        prisma.enquiry.groupBy({ by: ["source"], _count: true }),
+        prisma.enquiry.findMany({ orderBy: { createdAt: "desc" }, take: 6 }),
+        prisma.notificationLog.findMany({ orderBy: { createdAt: "desc" }, take: 8 }),
+        prisma.enquiry.findMany({ select: { interests: true } }),
+        prisma.enquiry.groupBy({ by: ["area"], _count: true, where: { area: { not: null } }, orderBy: { _count: { area: "desc" } }, take: 6 }),
+      ]);
+
+    const days: { date: string; enquiries: number }[] = [];
+    for (let i = 0; i < 30; i++) {
+      const d = new Date(start30);
+      d.setDate(start30.getDate() + i);
+      days.push({ date: d.toISOString().slice(0, 10), enquiries: 0 });
+    }
+    const idx = new Map(days.map((d, i) => [d.date, i]));
+    for (const e of last30) {
+      const k = e.createdAt.toISOString().slice(0, 10);
+      const i = idx.get(k);
+      if (i !== undefined) days[i].enquiries++;
+    }
+
+    const interestCount = new Map<string, number>();
+    for (const r of allInterests) for (const i of r.interests) interestCount.set(i, (interestCount.get(i) ?? 0) + 1);
+
+    res.json({
+      kpis: { total, newWeek, members, upcoming, rsvps },
+      daily: days,
+      byStatus: byStatus.map((s) => ({ name: s.status, value: s._count })),
+      bySource: bySource.map((s) => ({ name: s.source, value: s._count })),
+      byInterest: [...interestCount.entries()].map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value),
+      byArea: areas.map((a) => ({ name: a.area ?? "—", value: a._count })),
+      recent,
+      notifications,
+    });
+  }),
+);
+
+/* ---------- Enquiries / members ---------- */
+adminRouter.get(
+  "/enquiries",
+  ah(async (req, res) => {
+    const q = z
+      .object({
+        status: z.enum(["NEW", "CONTACTED", "MEMBER", "NOT_INTERESTED"]).optional(),
+        source: z.enum(["WEBSITE", "WHATSAPP", "EVENT"]).optional(),
+        q: z.string().optional(),
+        page: z.coerce.number().int().min(1).default(1),
+      })
+      .parse(req.query);
+    const where: Prisma.EnquiryWhereInput = {
+      status: q.status,
+      source: q.source,
+      ...(q.q
+        ? {
+            OR: [
+              { name: { contains: q.q, mode: "insensitive" } },
+              { phone: { contains: q.q } },
+              { refCode: { contains: q.q, mode: "insensitive" } },
+              { area: { contains: q.q, mode: "insensitive" } },
+            ],
+          }
+        : {}),
+    };
+    const pageSize = 20;
+    const [items, total] = await Promise.all([
+      prisma.enquiry.findMany({ where, orderBy: { createdAt: "desc" }, skip: (q.page - 1) * pageSize, take: pageSize }),
+      prisma.enquiry.count({ where }),
+    ]);
+    res.json({
+      items: items.map((e) => ({
+        ...e,
+        whatsappUrl: waLink(e.phone, `Namaste ${e.name.split(" ")[0]} ji! This is Second Beginning Welfare Foundation. Thank you for reaching out (ref ${e.refCode}). `),
+      })),
+      total,
+      pageSize,
+    });
+  }),
+);
+
+adminRouter.patch(
+  "/enquiries/:id",
+  ah(async (req, res) => {
+    const data = z
+      .object({ status: z.enum(["NEW", "CONTACTED", "MEMBER", "NOT_INTERESTED"]).optional(), notes: z.string().max(4000).optional() })
+      .parse(req.body);
+    const e = await prisma.enquiry.update({ where: { id: String(req.params.id) }, data });
+    await invalidate(CACHE_KEYS.site);
+    res.json(e);
+  }),
+);
+
+adminRouter.get(
+  "/enquiries.csv",
+  ah(async (_req, res) => {
+    const rows = await prisma.enquiry.findMany({ orderBy: { createdAt: "desc" } });
+    const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const header = ["Ref", "Date", "Type", "Name", "Phone", "Email", "Area", "Age group", "Interests", "Source", "Status", "Message"];
+    const lines = rows.map((r) =>
+      [r.refCode, r.createdAt.toISOString(), r.type, r.name, r.phone, r.email, r.area, r.ageGroup, r.interests.join("; "), r.source, r.status, r.message]
+        .map(esc)
+        .join(","),
+    );
+    res
+      .setHeader("Content-Type", "text/csv; charset=utf-8")
+      .setHeader("Content-Disposition", 'attachment; filename="second-beginning-enquiries.csv"')
+      .send("﻿" + [header.join(","), ...lines].join("\n"));
+  }),
+);
+
+/* ---------- Events ---------- */
+const eventSchema = z.object({
+  title: z.string().trim().min(3).max(120),
+  description: z.string().trim().min(3).max(2000),
+  category: z.string().trim().min(2).max(60),
+  startsAt: z
+    .string()
+    .datetime({ offset: true })
+    .nullable()
+    .optional()
+    .or(z.literal("").transform(() => null)),
+  venue: z.string().trim().max(200).nullable().optional(),
+  imageUrl: z.string().trim().max(500).nullable().optional(),
+  isPublished: z.boolean().default(true),
+});
+
+adminRouter.get(
+  "/events",
+  ah(async (_req, res) => {
+    const events = await prisma.event.findMany({
+      orderBy: [{ startsAt: { sort: "desc", nulls: "first" } }],
+      include: { _count: { select: { rsvps: true } } },
+    });
+    res.json(events.map(({ _count, ...e }) => ({ ...e, rsvpCount: _count.rsvps })));
+  }),
+);
+
+adminRouter.post(
+  "/events",
+  ah(async (req, res) => {
+    const d = eventSchema.parse(req.body);
+    const base = slugify(d.title) || "event";
+    const exists = await prisma.event.count({ where: { slug: { startsWith: base } } });
+    const event = await prisma.event.create({
+      data: { ...d, startsAt: d.startsAt ? new Date(d.startsAt) : null, slug: exists ? `${base}-${exists + 1}` : base },
+    });
+    await invalidate(CACHE_KEYS.site);
+    res.status(201).json(event);
+  }),
+);
+
+adminRouter.patch(
+  "/events/:id",
+  ah(async (req, res) => {
+    const d = eventSchema.partial().parse(req.body);
+    const event = await prisma.event.update({
+      where: { id: String(req.params.id) },
+      data: { ...d, startsAt: d.startsAt === undefined ? undefined : d.startsAt ? new Date(d.startsAt) : null },
+    });
+    await invalidate(CACHE_KEYS.site);
+    res.json(event);
+  }),
+);
+
+adminRouter.delete(
+  "/events/:id",
+  ah(async (req, res) => {
+    await prisma.event.delete({ where: { id: String(req.params.id) } });
+    await invalidate(CACHE_KEYS.site);
+    res.json({ ok: true });
+  }),
+);
+
+adminRouter.get(
+  "/events/:id/rsvps",
+  ah(async (req, res) => {
+    const rsvps = await prisma.eventRsvp.findMany({ where: { eventId: String(req.params.id) }, orderBy: { createdAt: "desc" } });
+    res.json(rsvps.map((r) => ({ ...r, whatsappUrl: waLink(r.phone, `Namaste ${r.name.split(" ")[0]} ji! `) })));
+  }),
+);
+
+/* ---------- Testimonials ---------- */
+const testimonialSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  location: z.string().trim().max(80).nullable().optional(),
+  quote: z.string().trim().min(5).max(600),
+  isPublished: z.boolean().default(false),
+});
+
+adminRouter.get("/testimonials", ah(async (_req, res) => res.json(await prisma.testimonial.findMany({ orderBy: { createdAt: "desc" } }))));
+adminRouter.post(
+  "/testimonials",
+  ah(async (req, res) => {
+    const t = await prisma.testimonial.create({ data: testimonialSchema.parse(req.body) });
+    await invalidate(CACHE_KEYS.site);
+    res.status(201).json(t);
+  }),
+);
+adminRouter.patch(
+  "/testimonials/:id",
+  ah(async (req, res) => {
+    const t = await prisma.testimonial.update({ where: { id: String(req.params.id) }, data: testimonialSchema.partial().parse(req.body) });
+    await invalidate(CACHE_KEYS.site);
+    res.json(t);
+  }),
+);
+adminRouter.delete(
+  "/testimonials/:id",
+  ah(async (req, res) => {
+    await prisma.testimonial.delete({ where: { id: String(req.params.id) } });
+    await invalidate(CACHE_KEYS.site);
+    res.json({ ok: true });
+  }),
+);
+
+/* ---------- Team ---------- */
+const teamSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  role: z.string().trim().min(2).max(80),
+  bio: z.string().trim().max(600).nullable().optional(),
+  photoUrl: z.string().trim().max(500).nullable().optional(),
+  order: z.coerce.number().int().default(0),
+});
+adminRouter.get("/team", ah(async (_req, res) => res.json(await prisma.teamMember.findMany({ orderBy: { order: "asc" } }))));
+adminRouter.post(
+  "/team",
+  ah(async (req, res) => {
+    const t = await prisma.teamMember.create({ data: teamSchema.parse(req.body) });
+    await invalidate(CACHE_KEYS.site);
+    res.status(201).json(t);
+  }),
+);
+adminRouter.patch(
+  "/team/:id",
+  ah(async (req, res) => {
+    const t = await prisma.teamMember.update({ where: { id: String(req.params.id) }, data: teamSchema.partial().parse(req.body) });
+    await invalidate(CACHE_KEYS.site);
+    res.json(t);
+  }),
+);
+adminRouter.delete(
+  "/team/:id",
+  ah(async (req, res) => {
+    await prisma.teamMember.delete({ where: { id: String(req.params.id) } });
+    await invalidate(CACHE_KEYS.site);
+    res.json({ ok: true });
+  }),
+);
+
+/* ---------- Settings ---------- */
+adminRouter.get(
+  "/settings",
+  ah(async (_req, res) => {
+    const rows = await prisma.setting.findMany();
+    const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    res.json(Object.fromEntries(SETTING_KEYS.map((k) => [k, map[k] ?? ""])));
+  }),
+);
+
+adminRouter.put(
+  "/settings",
+  ah(async (req, res) => {
+    const shape = Object.fromEntries(SETTING_KEYS.map((k) => [k, z.string().max(2000).optional()]));
+    const data = z.object(shape).parse(req.body) as Record<string, string | undefined>;
+    await prisma.$transaction(
+      Object.entries(data)
+        .filter(([, v]) => v !== undefined)
+        .map(([key, value]) => prisma.setting.upsert({ where: { key }, create: { key, value: value! }, update: { value: value! } })),
+    );
+    await invalidate(CACHE_KEYS.site);
+    res.json({ ok: true });
+  }),
+);

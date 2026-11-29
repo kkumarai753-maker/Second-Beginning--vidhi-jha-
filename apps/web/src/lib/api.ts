@@ -1,0 +1,91 @@
+// Server-side data access. The Express API is reached directly from the server;
+// the browser talks to it through the /api rewrite in next.config.ts.
+
+export type Settings = Record<
+  | "whatsappNumber"
+  | "phone"
+  | "email"
+  | "address"
+  | "membershipFee"
+  | "instagram"
+  | "facebook"
+  | "youtube"
+  | "cin"
+  | "darpan"
+  | "directorMessage"
+  | "mapEmbedUrl",
+  string
+>;
+
+export type EventItem = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  category: string;
+  startsAt: string | null;
+  venue: string | null;
+  imageUrl: string | null;
+  rsvpCount: number;
+};
+
+export type TeamMember = { id: string; name: string; role: string; bio: string | null; photoUrl: string | null };
+export type Testimonial = { id: string; name: string; location: string | null; quote: string };
+export type GalleryImage = { id: string; url: string; caption: string };
+
+export type SiteData = {
+  settings: Settings;
+  team: TeamMember[];
+  events: EventItem[];
+  testimonials: Testimonial[];
+  gallery: GalleryImage[];
+  stats: { members: number; eventsHeld: number };
+};
+
+const API_URL = process.env.API_URL ?? (process.env.NODE_ENV === "production" ? "" : "http://localhost:4000");
+
+/** Used if the API is unreachable (e.g. during a static build) so the site still renders with real details. */
+export const FALLBACK: SiteData = {
+  settings: {
+    whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "919309019127",
+    phone: "+91 93090 19127",
+    email: "secondbeginning50plus@gmail.com",
+    address: "04/503, Sagar Enclave, Kunal Housing Society, Jaitala, Nagpur – 440036, Maharashtra",
+    membershipFee: "",
+    instagram: "https://www.instagram.com/second_beginning_50plus/",
+    facebook: "",
+    youtube: "",
+    cin: "U88100ME2026NPL476340",
+    darpan: "MH/2026/1186341",
+    directorMessage: "",
+    mapEmbedUrl: "",
+  },
+  team: [
+    { id: "1", name: "Vidhi Jha", role: "Founder & Director", bio: null, photoUrl: "/images/vidhi-jha.jpg" },
+    { id: "2", name: "Ekta Rahul Bhaiya", role: "Vice President", bio: null, photoUrl: null },
+    { id: "3", name: "Suruchi Diwakarrao Ade", role: "Secretary", bio: null, photoUrl: null },
+  ],
+  events: [],
+  testimonials: [],
+  gallery: [
+    { id: "g1", url: "/images/members-together.jpg", caption: "Diwali together" },
+    { id: "g2", url: "/images/core-committee-award.jpg", caption: "Our core committee" },
+    { id: "g3", url: "/images/meri-kahani-gathering.jpg", caption: "Meri Kahani, Meri Zubani" },
+    { id: "g4", url: "/images/celebration-dance.jpg", caption: "Dance and celebration" },
+  ],
+  stats: { members: 0, eventsHeld: 0 },
+};
+
+export async function getSite(): Promise<SiteData> {
+  if (!API_URL) return FALLBACK;
+  try {
+    const res = await fetch(`${API_URL}/api/site`, { next: { revalidate: 60, tags: ["site"] } });
+    if (!res.ok) throw new Error(String(res.status));
+    const data = (await res.json()) as SiteData;
+    // fall back to env WhatsApp number when not yet set in admin
+    if (!data.settings.whatsappNumber) data.settings.whatsappNumber = FALLBACK.settings.whatsappNumber;
+    return data;
+  } catch {
+    return FALLBACK;
+  }
+}

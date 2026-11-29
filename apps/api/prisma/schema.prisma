@@ -1,0 +1,137 @@
+// Second Beginning Welfare Foundation — database schema
+generator client {
+  provider        = "prisma-client-js"
+  engineType      = "client"
+  previewFeatures = ["queryCompiler", "driverAdapters"]
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  MEMBER
+  NOT_INTERESTED
+}
+
+enum EnquirySource {
+  WEBSITE
+  WHATSAPP
+  EVENT
+}
+
+enum EnquiryType {
+  MEMBERSHIP
+  CONTACT
+}
+
+/// A membership application or contact message from the website or WhatsApp
+model Enquiry {
+  id            String        @id @default(cuid())
+  refCode       String        @unique
+  type          EnquiryType   @default(MEMBERSHIP)
+  name          String
+  phone         String
+  email         String?
+  area          String?
+  ageGroup      String?
+  interests     String[]
+  message       String?
+  source        EnquirySource @default(WEBSITE)
+  status        EnquiryStatus @default(NEW)
+  whatsappOptIn Boolean       @default(true)
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([createdAt])
+  @@index([status])
+}
+
+model Event {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  title       String
+  description String
+  category    String
+  startsAt    DateTime?
+  venue       String?
+  imageUrl    String?
+  isPublished Boolean    @default(true)
+  rsvps       EventRsvp[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model EventRsvp {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String
+  guests    Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, phone])
+}
+
+model Testimonial {
+  id          String   @id @default(cuid())
+  name        String
+  location    String?
+  quote       String
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+}
+
+model TeamMember {
+  id       String  @id @default(cuid())
+  name     String
+  role     String
+  bio      String?
+  photoUrl String?
+  order    Int     @default(0)
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  url       String
+  caption   String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+/// Simple key/value site settings editable from the admin panel
+model Setting {
+  key   String @id
+  value String
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  SKIPPED
+  FAILED
+}
+
+/// Audit log for WhatsApp / notification jobs processed by BullMQ
+model NotificationLog {
+  id        String             @id @default(cuid())
+  kind      String
+  to        String
+  status    NotificationStatus @default(QUEUED)
+  detail    String?
+  createdAt DateTime           @default(now())
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+}

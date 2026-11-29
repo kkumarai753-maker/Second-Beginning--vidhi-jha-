@@ -1,0 +1,111 @@
+import "dotenv/config";
+import bcrypt from "bcryptjs";
+import { PrismaClient } from "@prisma/client";
+import { PrismaPg } from "@prisma/adapter-pg";
+
+const url = process.env.DATABASE_URL!;
+const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: url }, { schema: new URL(url).searchParams.get("schema") ?? undefined }) });
+
+async function main() {
+  // Real, verified details from the Certificate of Incorporation and NGO DARPAN registration.
+  const settings: Record<string, string> = {
+    email: "secondbeginning50plus@gmail.com",
+    address: "04/503, Sagar Enclave, Kunal Housing Society, Jaitala, Nagpur – 440036, Maharashtra",
+    cin: "U88100ME2026NPL476340",
+    darpan: "MH/2026/1186341",
+    // Contact from the Second Beginning brochure: Vidhi Jha
+    whatsappNumber: process.env.WHATSAPP_NUMBER || "919309019127",
+    phone: "+91 93090 19127",
+    membershipFee: "",
+    instagram: "https://www.instagram.com/second_beginning_50plus/",
+    facebook: "",
+    youtube: "",
+    directorMessage: "",
+    mapEmbedUrl: "",
+  };
+  for (const [key, value] of Object.entries(settings)) {
+    await prisma.setting.upsert({ where: { key }, create: { key, value }, update: {} });
+  }
+
+  if ((await prisma.teamMember.count()) === 0) {
+    // Office bearers (NGO DARPAN) and core committee / honour members (launch invitation)
+    const committee = ["Harsha Jharia", "Padmashree Sarda", "Vandana Vyas", "Preeti Chaudhary", "Deepti Wakade", "Nikita Bagdi", "Bhavna Jain", "Nazish"];
+    const honour = ["Neeraj Jain", "Priya Sinha", "Meenakshi Kulkarni", "Dharna Awasthi"];
+    await prisma.teamMember.createMany({
+      data: [
+        { name: "Vidhi Jha", role: "Founder & Director", photoUrl: "/images/vidhi-jha.jpg", order: 1 },
+        { name: "Ekta Rahul Bhaiya", role: "Vice President", order: 2 },
+        { name: "Suruchi Diwakarrao Ade", role: "Secretary", order: 3 },
+        ...committee.map((name, i) => ({ name, role: "Core Committee", order: 10 + i })),
+        ...honour.map((name, i) => ({ name, role: "Honour Member", order: 30 + i })),
+      ],
+    });
+  }
+
+  if ((await prisma.event.count()) === 0) {
+    await prisma.event.createMany({
+      data: [
+        {
+          slug: "monthly-networking-meet",
+          title: "Monthly Networking Meet",
+          category: "Networking",
+          description: "Tea, introductions and good conversation. New members and first-time guests are warmly welcome.",
+          imageUrl: "/images/members-together.jpg",
+        },
+        {
+          slug: "health-and-wellness-session",
+          title: "Health & Wellness Session",
+          category: "Wellness",
+          description: "Gentle yoga and a talk on staying active and healthy after 50.",
+          imageUrl: "/images/speaker-on-stage.jpg",
+        },
+        {
+          slug: "travel-and-picnic",
+          title: "Travel & Picnic Day",
+          category: "Travel",
+          description: "A day out together — fresh air, photos, songs and memories.",
+          imageUrl: "/images/joyful-moments.jpg",
+        },
+      ],
+    });
+  }
+
+  if ((await prisma.galleryImage.count()) === 0) {
+    await prisma.galleryImage.createMany({
+      data: [
+        { url: "/images/members-together.jpg", caption: "Diwali together", order: 1 },
+        { url: "/images/core-committee-award.jpg", caption: "Our core committee", order: 2 },
+        { url: "/images/meri-kahani-gathering.jpg", caption: "Meri Kahani, Meri Zubani — 22 Aug 2026", order: 3 },
+        { url: "/images/celebration-dance.jpg", caption: "Dance and celebration", order: 4 },
+        { url: "/images/lamp-lighting.jpg", caption: "Lighting the lamp", order: 5 },
+        { url: "/images/award-moment.jpg", caption: "An award moment", order: 6 },
+        { url: "/images/joyful-moments.jpg", caption: "Pure joy on the dance floor", order: 7 },
+        { url: "/images/dance-floor.jpg", caption: "Everyone joins the dance", order: 8 },
+        { url: "/images/speaker-on-stage.jpg", caption: "Sharing her story", order: 9 },
+        { url: "/images/audience-smiles.jpg", caption: "A hall full of smiles", order: 10 },
+        { url: "/images/programme-audience.jpg", caption: "Listening and learning together", order: 11 },
+      ],
+    });
+  }
+
+  const email = process.env.ADMIN_EMAIL?.toLowerCase();
+  const password = process.env.ADMIN_PASSWORD;
+  if (email && password) {
+    await prisma.adminUser.upsert({
+      where: { email },
+      create: { email, name: "Admin", passwordHash: await bcrypt.hash(password, 12) },
+      update: {},
+    });
+    console.log(`Admin user ready: ${email}`);
+  } else {
+    console.log("ADMIN_EMAIL / ADMIN_PASSWORD not set — skipping admin user");
+  }
+}
+
+main()
+  .then(() => prisma.$disconnect())
+  .catch(async (e) => {
+    console.error(e);
+    await prisma.$disconnect();
+    process.exit(1);
+  });
