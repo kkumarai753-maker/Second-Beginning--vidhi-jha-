@@ -7,9 +7,21 @@ import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Input, Label, Textarea } from "@/components/ui/form-controls";
 import { adminApi } from "@/lib/admin-api";
+import { ImageField } from "@/components/admin/fields";
 
 type Member = { id: string; name: string; role: string; bio: string | null; photoUrl: string | null; order: number };
 type Story = { id: string; name: string; location: string | null; quote: string; isPublished: boolean };
+
+/** Image picker that also posts its value with the surrounding form. */
+function PhotoInput({ initial }: { initial: string }) {
+  const [url, setUrl] = React.useState(initial);
+  return (
+    <>
+      <ImageField label="Photo (optional)" value={url} onChange={setUrl} aspect="square" />
+      <input type="hidden" name="photoUrl" value={url} />
+    </>
+  );
+}
 
 function TeamEditor() {
   const [team, setTeam] = React.useState<Member[] | null>(null);
@@ -55,9 +67,8 @@ function TeamEditor() {
         <Label htmlFor={`role-${m?.id ?? "new"}`}>Role</Label>
         <Input id={`role-${m?.id ?? "new"}`} name="role" defaultValue={m?.role} required />
       </div>
-      <div className="flex flex-col gap-1.5 sm:col-span-2">
-        <Label htmlFor={`photo-${m?.id ?? "new"}`}>Photo link (optional)</Label>
-        <Input id={`photo-${m?.id ?? "new"}`} name="photoUrl" defaultValue={m?.photoUrl ?? ""} placeholder="https://… or /images/name.jpg" />
+      <div className="sm:col-span-2">
+        <PhotoInput initial={m?.photoUrl ?? ""} />
       </div>
       <div className="flex flex-col gap-1.5 sm:col-span-2">
         <Label htmlFor={`bio-${m?.id ?? "new"}`}>Short bio (optional)</Label>
@@ -184,7 +195,7 @@ function StoriesEditor() {
   );
 }
 
-export default function ContentPage() {
+export default function TeamPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>

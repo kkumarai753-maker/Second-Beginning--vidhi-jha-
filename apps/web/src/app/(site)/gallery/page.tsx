@@ -10,11 +10,11 @@ export default async function GalleryPage() {
   const site = await getSite();
   return (
     <>
-      <PageHero eyebrow="Gallery" title="Memories we’re making together" text="Tap any photo to see it larger." />
+      <PageHero eyebrow="Gallery" title={site.content.gallerySection.title} text="Tap any photo to see it larger." />
       <section className="container-page py-24">
         <Gallery images={site.gallery} layout="grid" />
       </section>
-      <CtaBand whatsappNumber={site.settings.whatsappNumber} />
+      <CtaBand whatsappNumber={site.settings.whatsappNumber} cta={site.content.cta} />
     </>
   );
 }

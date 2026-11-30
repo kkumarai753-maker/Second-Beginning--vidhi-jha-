@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { animate, useInView, useReducedMotion } from "motion/react";
-import { STATS } from "@/lib/content";
+import type { StatItem } from "@/lib/content";
 
 function CountUp({ to, prefix = "", suffix = "" }: { to: number; prefix?: string; suffix?: string }) {
   const ref = React.useRef<HTMLSpanElement>(null);
@@ -23,14 +23,14 @@ function CountUp({ to, prefix = "", suffix = "" }: { to: number; prefix?: string
   return <span ref={ref}>{`${prefix}${to}${suffix}`}</span>;
 }
 
-export function StatsBand() {
+export function StatsBand({ items }: { items: StatItem[] }) {
   return (
     <section className="bg-forest-800 text-white">
       <div className="container-page grid grid-cols-2 gap-y-8 py-12 lg:grid-cols-4">
-        {STATS.map((s) => (
+        {items.map((s) => (
           <div key={s.label} className="flex flex-col items-center gap-1 border-white/15 px-3 text-center lg:border-l lg:first:border-l-0">
             <span className="font-serif text-4xl leading-none font-semibold tabular-nums sm:text-5xl">
-              <CountUp to={s.value} prefix={s.prefix} suffix={s.suffix} />
+              <CountUp to={Number(s.value) || 0} prefix={s.prefix} suffix={s.suffix} />
             </span>
             <span className="text-[0.95rem] font-semibold text-forest-100">{s.label}</span>
           </div>

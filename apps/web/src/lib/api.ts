@@ -1,3 +1,5 @@
+import { mergeContent, mergeLayout, mergeTheme, type Layout, type SiteContent, type Theme } from "./content";
+
 // Server-side data access. The Express API is reached directly from the server;
 // the browser talks to it through the /api rewrite in next.config.ts.
 
@@ -33,7 +35,10 @@ export type TeamMember = { id: string; name: string; role: string; bio: string |
 export type Testimonial = { id: string; name: string; location: string | null; quote: string };
 export type GalleryImage = { id: string; url: string; caption: string };
 
-export type SiteData = {
+type RawSiteData = {
+  content?: unknown;
+  theme?: unknown;
+  layout?: unknown;
   settings: Settings;
   team: TeamMember[];
   events: EventItem[];
@@ -42,10 +47,12 @@ export type SiteData = {
   stats: { members: number; eventsHeld: number };
 };
 
+export type SiteData = Omit<RawSiteData, "content" | "theme" | "layout"> & { content: SiteContent; theme: Theme; layout: Layout };
+
 const API_URL = process.env.API_URL ?? (process.env.NODE_ENV === "production" ? "" : "http://localhost:4000");
 
 /** Used if the API is unreachable (e.g. during a static build) so the site still renders with real details. */
-export const FALLBACK: SiteData = {
+const FALLBACK_RAW: RawSiteData = {
   settings: {
     whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER ?? "919309019127",
     phone: "+91 93090 19127",
@@ -86,15 +93,20 @@ export const FALLBACK: SiteData = {
   stats: { members: 0, eventsHeld: 0 },
 };
 
+function finalize(raw: RawSiteData): SiteData {
+  return { ...raw, content: mergeContent(raw.content), theme: mergeTheme(raw.theme), layout: mergeLayout(raw.layout) };
+}
+export const FALLBACK: SiteData = finalize(FALLBACK_RAW);
+
 export async function getSite(): Promise<SiteData> {
   if (!API_URL) return FALLBACK;
   try {
     const res = await fetch(`${API_URL}/api/site`, { next: { revalidate: 60, tags: ["site"] } });
     if (!res.ok) throw new Error(String(res.status));
-    const data = (await res.json()) as SiteData;
+    const data = (await res.json()) as RawSiteData;
     // fall back to env WhatsApp number when not yet set in admin
     if (!data.settings.whatsappNumber) data.settings.whatsappNumber = FALLBACK.settings.whatsappNumber;
-    return data;
+    return finalize(data);
   } catch {
     return FALLBACK;
   }

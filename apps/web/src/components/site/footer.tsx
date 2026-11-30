@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { Logo } from "./logo";
-import { NAV, ORG } from "@/lib/content";
+import { NAV, ORG, type SiteContent } from "@/lib/content";
 import { waUrl } from "@/lib/utils";
 import type { Settings } from "@/lib/api";
 
-export function SiteFooter({ settings }: { settings: Settings }) {
+export function SiteFooter({ settings, content }: { settings: Settings; content: SiteContent }) {
+  const { brand } = content;
   const socials = [
     { label: "Instagram", href: settings.instagram },
     { label: "Facebook", href: settings.facebook },
@@ -16,9 +17,9 @@ export function SiteFooter({ settings }: { settings: Settings }) {
     <footer className="bg-plum-950 text-lavender-100">
       <div className="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div className="flex flex-col gap-5">
-          <Logo tone="light" />
-          <p className="max-w-sm text-lavender-100/85">{ORG.about}</p>
-          <p className="font-serif text-xl text-white italic">“{ORG.hinglish}”</p>
+          <Logo brand={brand} tone="light" />
+          <p className="max-w-sm text-lavender-100/85">{brand.about}</p>
+          <p className="font-serif text-xl text-white italic">“{brand.hinglish}”</p>
         </div>
 
         <div className="flex flex-col gap-3">
@@ -83,7 +84,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
           <p>
             © {new Date().getFullYear()} {ORG.legalName}. All rights reserved.
           </p>
-          <p>Made with care in Nagpur</p>
+          <p>{content.footer.note}</p>
         </div>
       </div>
     </footer>

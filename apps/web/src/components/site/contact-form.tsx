@@ -4,10 +4,9 @@ import * as React from "react";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/form-controls";
-import { ORG } from "@/lib/content";
 import { submitWithWhatsAppFallback } from "@/lib/submit";
 
-export function ContactForm() {
+export function ContactForm({ whatsappNumber }: { whatsappNumber: string }) {
   const [state, setState] = React.useState<"idle" | "sending" | "done">("idle");
   const [errors, setErrors] = React.useState<Record<string, string[] | undefined>>({});
   const [formError, setFormError] = React.useState("");
@@ -28,7 +27,7 @@ export function ContactForm() {
       website: fd.get("website"),
     };
     const r = await submitWithWhatsAppFallback("/api/enquiries", body, {
-      number: ORG.whatsapp,
+      number: whatsappNumber,
       text: `Namaste! I'm ${body.name} (${body.phone}).${body.message ? " " + body.message : ""}`,
     });
     if (r.kind === "invalid") {

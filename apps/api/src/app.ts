@@ -16,7 +16,7 @@ export function createApp() {
   app.use(cors({ origin: env.CORS_ORIGIN.split(",").map((s) => s.trim()), credentials: true }));
   app.use(
     express.json({
-      limit: "200kb",
+      limit: "6mb", // allows compressed image uploads from the admin panel
       verify: (req, _res, buf) => {
         (req as Request & { rawBody?: Buffer }).rawBody = buf;
       },

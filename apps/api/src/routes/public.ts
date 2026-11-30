@@ -3,7 +3,7 @@ import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { prisma } from "../lib/prisma";
 import { cached, CACHE_KEYS } from "../lib/cache";
-import { ah, refCode, SETTING_KEYS } from "../lib/util";
+import { ah, CONFIG_KEYS, parseJson, refCode, SETTING_KEYS } from "../lib/util";
 import { waLink } from "../lib/whatsapp";
 import { enqueue } from "../jobs/queue";
 
@@ -18,10 +18,16 @@ const phoneSchema = z
   .refine((s) => /^(\+?91)?[6-9]\d{9}$/.test(s), "Enter a valid 10-digit Indian mobile number");
 
 async function loadSettings() {
-  const rows = await prisma.setting.findMany();
+  const rows = await prisma.setting.findMany({ where: { key: { in: [...SETTING_KEYS] } } });
   const map = Object.fromEntries(rows.map((r) => [r.key, r.value])) as Record<string, string>;
   for (const k of SETTING_KEYS) map[k] ??= "";
   return map;
+}
+
+async function loadConfig() {
+  const rows = await prisma.setting.findMany({ where: { key: { in: [...CONFIG_KEYS] } } });
+  const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  return { content: parseJson(map.content), theme: parseJson(map.theme), layout: parseJson(map.layout) };
 }
 
 /** Everything the public site needs in one cached call. */
@@ -29,7 +35,8 @@ publicRouter.get(
   "/site",
   ah(async (_req, res) => {
     const data = await cached(CACHE_KEYS.site, 60, async () => {
-      const [settings, team, events, testimonials, gallery, members, eventsHeld] = await Promise.all([
+      const [config, settings, team, events, testimonials, gallery, members, eventsHeld] = await Promise.all([
+        loadConfig(),
         loadSettings(),
         prisma.teamMember.findMany({ orderBy: { order: "asc" } }),
         prisma.event.findMany({
@@ -44,6 +51,7 @@ publicRouter.get(
         prisma.event.count({ where: { startsAt: { lt: new Date() } } }),
       ]);
       return {
+        ...config,
         settings,
         team,
         events: events.map(({ _count, ...e }) => ({ ...e, rsvpCount: _count.rsvps })),
@@ -131,5 +139,19 @@ publicRouter.post(
       ok: true,
       whatsappUrl: waLink(settings.whatsappNumber, `Namaste! I'm ${body.name}. I've registered for "${event.title}"${body.guests ? ` with ${body.guests} guest(s)` : ""}.`),
     });
+  }),
+);
+
+/** Serves images uploaded from the admin panel. */
+publicRouter.get(
+  "/media/:id",
+  ah(async (req, res) => {
+    const m = await prisma.media.findUnique({ where: { id: String(req.params.id) } });
+    if (!m) return res.status(404).json({ error: "Not found" });
+    res
+      .set("Content-Type", m.mime)
+      .set("Cache-Control", "public, max-age=31536000, immutable")
+      .set("Cross-Origin-Resource-Policy", "cross-origin")
+      .send(Buffer.from(m.data));
   }),
 );

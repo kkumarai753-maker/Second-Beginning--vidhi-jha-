@@ -1,18 +1,17 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import Image from "@/components/site/smart-image";
 import { CalendarDays, CheckCircle2, MapPin, MessageCircle, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { FieldError, Input, Label, NativeSelect } from "@/components/ui/form-controls";
 import { formatEventDate } from "@/lib/utils";
-import { ORG } from "@/lib/content";
 import { submitWithWhatsAppFallback } from "@/lib/submit";
 import type { EventItem } from "@/lib/api";
 
-function RsvpDialog({ event }: { event: EventItem }) {
+function RsvpDialog({ event, whatsappNumber }: { event: EventItem; whatsappNumber: string }) {
   const [state, setState] = React.useState<"idle" | "sending" | "done">("idle");
   const [errors, setErrors] = React.useState<Record<string, string[] | undefined>>({});
   const [formError, setFormError] = React.useState("");
@@ -26,7 +25,7 @@ function RsvpDialog({ event }: { event: EventItem }) {
     setFormError("");
     const body = { name: String(fd.get("name") ?? ""), phone: String(fd.get("phone") ?? ""), guests: Number(fd.get("guests") ?? 0) };
     const r = await submitWithWhatsAppFallback(`/api/events/${event.id}/rsvp`, body, {
-      number: ORG.whatsapp,
+      number: whatsappNumber,
       text: `Namaste! I'm ${body.name} (${body.phone}). I'd like to attend "${event.title}"${body.guests ? ` with ${body.guests} friend(s)` : ""}.`,
     });
     if (r.kind === "invalid") {
@@ -94,7 +93,7 @@ function RsvpDialog({ event }: { event: EventItem }) {
   );
 }
 
-export function EventCard({ event }: { event: EventItem }) {
+export function EventCard({ event, whatsappNumber }: { event: EventItem; whatsappNumber: string }) {
   const date = formatEventDate(event.startsAt);
   return (
     <article className="group flex flex-col overflow-hidden rounded-3xl border bg-white transition hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(60,24,84,0.45)]">
@@ -136,7 +135,7 @@ export function EventCard({ event }: { event: EventItem }) {
           )}
         </div>
         <div className="pt-3">
-          <RsvpDialog event={event} />
+          <RsvpDialog event={event} whatsappNumber={whatsappNumber} />
         </div>
       </div>
     </article>

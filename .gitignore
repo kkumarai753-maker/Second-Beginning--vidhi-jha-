@@ -1,0 +1,10 @@
+node_modules
+.next/
+dist/
+!legacy/static-preview/dist/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.vercel
+.DS_Store

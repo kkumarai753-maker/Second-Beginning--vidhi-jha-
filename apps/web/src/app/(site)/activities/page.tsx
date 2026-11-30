@@ -7,21 +7,22 @@ export const metadata: Metadata = { title: "Activities" };
 export const revalidate = 60;
 
 export default async function ActivitiesPage() {
-  const { settings } = await getSite();
+  const { settings, content } = await getSite();
+  const { activities } = content;
   return (
     <>
       <PageHero
         eyebrow="Monthly activities"
-        title="Something joyful, every single month"
-        text="From chai-and-chat networking meets to yoga, workshops, festivals and trips — there is always something to look forward to."
-        image="/images/joyful-moments.jpg"
+        title={activities.pageTitle}
+        text={activities.pageText}
+        image={activities.pageImage}
       />
       <section className="container-page flex flex-col gap-12 py-24">
-        <SectionHeading eyebrow="What we do" title="Ten ways to connect, learn and celebrate" />
-        <ActivitiesGrid detailed />
+        <SectionHeading eyebrow="What we do" title={activities.title} />
+        <ActivitiesGrid items={activities.items} detailed />
       </section>
-      <WhyJoin />
-      <CtaBand whatsappNumber={settings.whatsappNumber} />
+      <WhyJoin section={content.whyJoin} />
+      <CtaBand whatsappNumber={settings.whatsappNumber} cta={content.cta} />
     </>
   );
 }

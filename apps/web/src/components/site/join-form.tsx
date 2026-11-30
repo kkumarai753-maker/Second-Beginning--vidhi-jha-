@@ -1,14 +1,13 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import Image from "@/components/site/smart-image";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight, Check, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/form-controls";
-import { ACTIVITIES, AGE_GROUPS } from "@/lib/content";
 import { cn } from "@/lib/utils";
-import { ORG } from "@/lib/content";
+import { iconFor, type IconItem } from "@/lib/content";
 import { submitWithWhatsAppFallback } from "@/lib/submit";
 
 type Form = {
@@ -25,7 +24,7 @@ type Form = {
 
 const STEPS = ["About you", "Your interests", "Confirm"];
 
-export function JoinForm({ fee }: { fee: string }) {
+export function JoinForm({ fee, interests, ageGroups, whatsappNumber }: { fee: string; interests: IconItem[]; ageGroups: string[]; whatsappNumber: string }) {
   const [step, setStep] = React.useState(0);
   const [dir, setDir] = React.useState(1);
   const [form, setForm] = React.useState<Form>({
@@ -73,7 +72,7 @@ export function JoinForm({ fee }: { fee: string }) {
       "/api/enquiries",
       { ...form, type: "MEMBERSHIP" },
       {
-        number: ORG.whatsapp,
+        number: whatsappNumber,
         text:
           `Namaste! I'd like to join Second Beginning.\nName: ${form.name}\nMobile: ${form.phone}` +
           (form.area ? `\nArea: ${form.area}` : "") +
@@ -180,7 +179,7 @@ export function JoinForm({ fee }: { fee: string }) {
               <fieldset className="flex flex-col gap-3 sm:col-span-2">
                 <legend className="mb-3 font-bold">Age group *</legend>
                 <div className="flex flex-wrap gap-2">
-                  {AGE_GROUPS.map((a) => (
+                  {ageGroups.map((a) => (
                     <button
                       key={a}
                       type="button"
@@ -205,7 +204,8 @@ export function JoinForm({ fee }: { fee: string }) {
             <div className="flex flex-col gap-5">
               <p className="text-muted-foreground">Choose as many as you like.</p>
               <div className="grid gap-3 sm:grid-cols-2">
-                {ACTIVITIES.map(({ title, icon: Icon }) => {
+                {interests.map(({ title, icon }) => {
+                  const Icon = iconFor(icon);
                   const on = form.interests.includes(title);
                   return (
                     <button

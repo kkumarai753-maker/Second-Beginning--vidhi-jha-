@@ -43,4 +43,16 @@ export const SETTING_KEYS = [
   "directorMessage",
   "mapEmbedUrl",
 ] as const;
+/** JSON documents edited in the admin "Website editor" (stored in the Setting table). */
+export const CONFIG_KEYS = ["content", "theme", "layout"] as const;
+
+export function parseJson(v: string | undefined): unknown {
+  if (!v) return null;
+  try {
+    return JSON.parse(v);
+  } catch {
+    return null;
+  }
+}
+
 export type SettingKey = (typeof SETTING_KEYS)[number];

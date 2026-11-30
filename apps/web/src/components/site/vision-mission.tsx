@@ -3,9 +3,9 @@
 import { motion } from "motion/react";
 import { Eye, Target } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { MISSION, ORG } from "@/lib/content";
 
-export function VisionMission() {
+
+export function VisionMission({ vision, mission }: { vision: string; mission: string[] }) {
   return (
     <Tabs defaultValue="vision" className="items-center">
       <TabsList aria-label="Vision and mission">
@@ -22,12 +22,12 @@ export function VisionMission() {
           animate={{ opacity: 1, y: 0 }}
           className="mx-auto max-w-4xl text-center font-serif text-3xl leading-snug text-primary sm:text-[2.6rem]"
         >
-          “{ORG.vision}”
+          “{vision}”
         </motion.blockquote>
       </TabsContent>
       <TabsContent value="mission" className="w-full">
-        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {MISSION.map((m, i) => (
+        <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
+          {mission.map((m, i) => (
             <motion.li
               key={m}
               initial={{ opacity: 0, y: 16 }}

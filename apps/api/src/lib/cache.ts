@@ -4,6 +4,8 @@ import { redis } from "./redis";
 const memory = new Map<string, { value: string; expires: number }>();
 
 export async function cached<T>(key: string, ttlSeconds: number, load: () => Promise<T>): Promise<T> {
+  // Without Redis each serverless instance has its own memory, so keep it short-lived.
+  if (!redis) ttlSeconds = Math.min(ttlSeconds, 5);
   try {
     if (redis) {
       const hit = await redis.get(key);

@@ -4,40 +4,66 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CalendarDays, ExternalLink, LayoutDashboard, LogOut, Menu, MessageSquareQuote, Settings, Users } from "lucide-react";
+import { CalendarDays, ExternalLink, FileText, ImageIcon, Images, LayoutDashboard, LayoutList, LogOut, Menu, MessageSquareQuote, Palette, Settings, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { adminApi } from "@/lib/admin-api";
 import { cn } from "@/lib/utils";
 
-const NAV = [
-  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/enquiries", label: "Members & Enquiries", icon: Users },
-  { href: "/admin/events", label: "Events", icon: CalendarDays },
-  { href: "/admin/content", label: "Team & Stories", icon: MessageSquareQuote },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
+const NAV_GROUPS = [
+  { title: "Overview", items: [{ href: "/admin", label: "Dashboard", icon: LayoutDashboard }] },
+  {
+    title: "People",
+    items: [
+      { href: "/admin/enquiries", label: "Members & Enquiries", icon: Users },
+      { href: "/admin/team", label: "Team & Stories", icon: MessageSquareQuote },
+    ],
+  },
+  {
+    title: "Website",
+    items: [
+      { href: "/admin/editor", label: "Website editor", icon: FileText },
+      { href: "/admin/branding", label: "Branding & colours", icon: Palette },
+      { href: "/admin/layout-editor", label: "Homepage layout", icon: LayoutList },
+      { href: "/admin/events", label: "Events", icon: CalendarDays },
+      { href: "/admin/gallery", label: "Gallery", icon: Images },
+      { href: "/admin/media", label: "Media library", icon: ImageIcon },
+    ],
+  },
+  {
+    title: "Settings",
+    items: [
+      { href: "/admin/settings", label: "Contact & settings", icon: Settings },
+      { href: "/admin/account", label: "Account & admins", icon: ShieldCheck },
+    ],
+  },
 ];
 
 function NavLinks({ pathname }: { pathname: string }) {
   return (
-    <nav className="flex flex-col gap-1" aria-label="Admin">
-      {NAV.map(({ href, label, icon: Icon }) => {
-        const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
-        return (
-          <Link
-            key={href}
-            href={href}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex items-center gap-3 rounded-xl px-4 py-3 font-bold transition",
-              active ? "bg-white text-primary shadow-sm" : "text-lavender-100 hover:bg-white/10",
-            )}
-          >
-            <Icon className="size-5" aria-hidden />
-            {label}
-          </Link>
-        );
-      })}
+    <nav className="flex flex-col gap-5" aria-label="Admin">
+      {NAV_GROUPS.map((g) => (
+        <div key={g.title} className="flex flex-col gap-0.5">
+          <p className="px-4 pb-1 text-[0.7rem] font-extrabold tracking-[0.16em] text-lavender-300/80 uppercase">{g.title}</p>
+          {g.items.map(({ href, label, icon: Icon }) => {
+            const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl px-4 py-2.5 font-bold transition",
+                  active ? "bg-white text-primary shadow-sm" : "text-lavender-100 hover:bg-white/10",
+                )}
+              >
+                <Icon className="size-5" aria-hidden />
+                {label}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
     </nav>
   );
 }
@@ -84,7 +110,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   return (
     <div className="min-h-dvh bg-[#f6f3f9] lg:grid lg:grid-cols-[17rem_1fr]">
-      <aside className="sticky top-0 hidden h-dvh bg-plum-900 p-5 lg:block">{sidebar}</aside>
+      <aside className="sticky top-0 hidden h-dvh overflow-y-auto bg-plum-900 p-5 lg:block">{sidebar}</aside>
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-white/90 px-4 backdrop-blur lg:hidden">
           <span className="font-serif text-lg font-semibold text-primary">Admin</span>
@@ -94,7 +120,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <Menu />
               </Button>
             </DialogTrigger>
-            <DialogContent side="right" className="bg-plum-900">
+            <DialogContent side="right" className="overflow-y-auto bg-plum-900">
               <DialogTitle className="sr-only">Admin menu</DialogTitle>
               {sidebar}
             </DialogContent>

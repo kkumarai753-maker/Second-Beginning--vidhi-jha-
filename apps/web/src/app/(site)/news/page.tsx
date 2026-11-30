@@ -8,25 +8,26 @@ export const metadata: Metadata = { title: "In the News" };
 export const revalidate = 60;
 
 export default async function NewsPage() {
-  const { settings } = await getSite();
+  const { settings, content } = await getSite();
+  const { press, voices } = content;
   return (
     <>
       <PageHero
         eyebrow="In the news"
-        title="Our story, in Nagpur’s newspapers"
-        text="Hindi, Marathi and English newspapers covered our launch, Meri Kahani Meri Zubani and Finding Her Voice. Tap a clipping to read it."
-        image="/press/proud-moment-collage.jpg"
+        title={press.pageTitle}
+        text={press.pageText}
+        image={press.pageImage}
       />
       <section className="container-page py-20 sm:py-24">
-        <PressGrid />
+        <PressGrid items={press.items} />
       </section>
       <section className="bg-primary py-20 text-white sm:py-24">
         <div className="container-page flex flex-col gap-12">
-          <SectionHeading tone="dark" eyebrow="Words that inspired us" title="What our guests said" text="As reported in the newspapers (paraphrased)." />
-          <Voices />
+          <SectionHeading tone="dark" eyebrow={voices.eyebrow} title={voices.title} text={voices.note} />
+          <Voices items={voices.items} />
         </div>
       </section>
-      <CtaBand whatsappNumber={settings.whatsappNumber} />
+      <CtaBand whatsappNumber={settings.whatsappNumber} cta={content.cta} />
     </>
   );
 }

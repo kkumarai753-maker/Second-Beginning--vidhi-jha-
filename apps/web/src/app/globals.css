@@ -3,25 +3,31 @@
 
 /* Second Beginning brand — colours sampled from the butterfly-woman logo */
 :root {
+  /* Brand colours — overridden from Admin → Branding & colours */
+  --brand-primary: #3c1854;
+  --brand-secondary: #184830;
+  --brand-highlight: #c0a8e4;
+  --brand-bg: #fbf8f3;
+
   --radius: 1rem;
-  --background: #fbf8f3;
+  --background: var(--brand-bg);
   --foreground: #241b2e;
   --card: #ffffff;
   --card-foreground: #241b2e;
   --popover: #ffffff;
   --popover-foreground: #241b2e;
-  --primary: #3c1854;
+  --primary: var(--brand-primary);
   --primary-foreground: #ffffff;
-  --secondary: #efe8f7;
-  --secondary-foreground: #3c1854;
-  --muted: #f4f0f8;
+  --secondary: color-mix(in oklab, var(--brand-highlight) 26%, white);
+  --secondary-foreground: var(--brand-primary);
+  --muted: color-mix(in oklab, var(--brand-highlight) 12%, white);
   --muted-foreground: #5f566b;
-  --accent: #184830;
+  --accent: var(--brand-secondary);
   --accent-foreground: #ffffff;
   --destructive: #b42318;
-  --border: #e6ddef;
-  --input: #d6cbe2;
-  --ring: #846ca8;
+  --border: color-mix(in oklab, var(--brand-highlight) 30%, white);
+  --input: color-mix(in oklab, var(--brand-highlight) 45%, #9a92a3);
+  --ring: color-mix(in oklab, var(--brand-primary) 55%, white);
 }
 
 @theme inline {
@@ -48,20 +54,20 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 6px);
 
-  --color-plum-950: #1f0d2e;
-  --color-plum-900: #2a1240;
-  --color-plum-800: #3c1854;
-  --color-plum-700: #54306c;
-  --color-plum-500: #846ca8;
-  --color-lavender-300: #c0a8e4;
-  --color-lavender-200: #ddd0ef;
-  --color-lavender-100: #efe8f7;
-  --color-lavender-50: #f8f4fc;
-  --color-forest-900: #0f3020;
-  --color-forest-800: #184830;
-  --color-forest-600: #22603f;
-  --color-forest-100: #e3efe8;
-  --color-cream: #fbf8f3;
+  --color-plum-950: color-mix(in oklab, var(--brand-primary) 55%, black);
+  --color-plum-900: color-mix(in oklab, var(--brand-primary) 75%, black);
+  --color-plum-800: var(--brand-primary);
+  --color-plum-700: color-mix(in oklab, var(--brand-primary) 82%, white);
+  --color-plum-500: color-mix(in oklab, var(--brand-primary) 55%, white);
+  --color-lavender-300: var(--brand-highlight);
+  --color-lavender-200: color-mix(in oklab, var(--brand-highlight) 58%, white);
+  --color-lavender-100: color-mix(in oklab, var(--brand-highlight) 28%, white);
+  --color-lavender-50: color-mix(in oklab, var(--brand-highlight) 12%, white);
+  --color-forest-900: color-mix(in oklab, var(--brand-secondary) 70%, black);
+  --color-forest-800: var(--brand-secondary);
+  --color-forest-600: color-mix(in oklab, var(--brand-secondary) 82%, white);
+  --color-forest-100: color-mix(in oklab, var(--brand-secondary) 12%, white);
+  --color-cream: var(--brand-bg);
   --color-whatsapp: #1fa855;
 
   --font-sans: "Mulish Variable", ui-sans-serif, system-ui, sans-serif;

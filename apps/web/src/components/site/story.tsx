@@ -1,16 +1,16 @@
 "use client";
 
 import * as React from "react";
-import Image from "next/image";
+import Image from "@/components/site/smart-image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, CheckCircle2, MapPin, Newspaper, Quote, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Reveal, RevealItem, Stagger } from "./motion";
-import { FOUNDER, JOURNEY, PRESS, VIDEOS, VOICES, type PressItem } from "@/lib/content";
+import type { JourneyItem, PressItem, SiteContent, VideoItem, VoiceItem } from "@/lib/content";
 import { cn } from "@/lib/utils";
 
-export function FounderSpotlight({ message }: { message?: string }) {
+export function FounderSpotlight({ founder: FOUNDER, message }: { founder: SiteContent["founder"]; message?: string }) {
   return (
     <section className="relative overflow-hidden bg-white py-20 sm:py-24">
       <div aria-hidden className="pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-lavender-100 blur-3xl" />
@@ -26,9 +26,9 @@ export function FounderSpotlight({ message }: { message?: string }) {
         </Reveal>
         <Reveal delay={0.1} className="flex flex-col gap-6">
           <p className="eyebrow flex items-center gap-3 text-forest-800">
-            <span aria-hidden className="h-px w-8 bg-forest-800" /> Meet our founder
+            <span aria-hidden className="h-px w-8 bg-forest-800" /> {FOUNDER.eyebrow}
           </p>
-          <h2 className="text-4xl leading-[1.12] font-semibold text-primary sm:text-5xl">A lifetime of lifting women up</h2>
+          <h2 className="text-4xl leading-[1.12] font-semibold text-primary sm:text-5xl">{FOUNDER.title}</h2>
           <p className="text-lg text-muted-foreground">{FOUNDER.summary}</p>
           {message && (
             <blockquote className="rounded-2xl bg-lavender-50 p-6 font-serif text-xl text-primary" style={{ whiteSpace: "pre-line" }}>
@@ -53,12 +53,12 @@ export function FounderSpotlight({ message }: { message?: string }) {
   );
 }
 
-export function JourneyTimeline({ limit }: { limit?: number }) {
-  const items = limit ? JOURNEY.slice(0, limit) : JOURNEY;
+export function JourneyTimeline({ items: all, limit }: { items: JourneyItem[]; limit?: number }) {
+  const items = limit ? all.slice(0, limit) : all;
   return (
     <ol className="relative flex flex-col gap-10 before:absolute before:top-2 before:bottom-2 before:left-[0.6rem] before:w-0.5 before:bg-lavender-200 md:before:left-1/2 md:before:-translate-x-1/2">
       {items.map((j, i) => (
-        <li key={j.title} className="relative grid gap-5 pl-10 md:grid-cols-2 md:gap-12 md:pl-0">
+        <li key={`${j.title}-${i}`} className="relative grid gap-5 pl-10 md:grid-cols-2 md:gap-12 md:pl-0">
           <span aria-hidden className="absolute top-2 left-0 grid size-5 place-items-center rounded-full bg-primary ring-4 ring-lavender-100 md:left-1/2 md:-translate-x-1/2" />
           <Reveal className={cn("md:pt-0", i % 2 ? "md:order-2" : "md:text-right")}>
             <div className={cn("flex flex-col gap-3", i % 2 ? "" : "md:items-end")}>
@@ -82,7 +82,7 @@ export function JourneyTimeline({ limit }: { limit?: number }) {
             <div className={cn("relative aspect-[4/3] overflow-hidden rounded-3xl border bg-white shadow-[0_20px_40px_-28px_rgba(60,24,84,0.5)]")}>
               <Image
                 src={j.image}
-                alt={j.imageAlt}
+                alt={j.imageAlt || j.title}
                 fill
                 sizes="(min-width:768px) 560px, 100vw"
                 className={j.fit === "contain" ? "object-contain p-2" : "object-cover"}
@@ -95,14 +95,14 @@ export function JourneyTimeline({ limit }: { limit?: number }) {
   );
 }
 
-export function PressGrid({ limit }: { limit?: number }) {
+export function PressGrid({ items: all, limit }: { items: PressItem[]; limit?: number }) {
   const [open, setOpen] = React.useState<PressItem | null>(null);
-  const items = limit ? PRESS.slice(0, limit) : PRESS;
+  const items = limit ? all.slice(0, limit) : all;
   return (
     <>
       <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((p) => (
-          <RevealItem key={p.image}>
+          <RevealItem key={`${p.image}-${p.headline}`}>
             <button
               type="button"
               onClick={() => setOpen(p)}
@@ -139,11 +139,11 @@ export function PressGrid({ limit }: { limit?: number }) {
   );
 }
 
-export function Voices() {
+export function Voices({ items: VOICES }: { items: VoiceItem[] }) {
   return (
     <Stagger className="grid gap-6 md:grid-cols-3">
       {VOICES.map((v) => (
-        <RevealItem key={v.name} className="flex flex-col gap-5 rounded-3xl bg-white/[0.07] p-7 ring-1 ring-white/10">
+        <RevealItem key={`${v.name}-${v.text.slice(0, 12)}`} className="flex flex-col gap-5 rounded-3xl bg-white/[0.07] p-7 ring-1 ring-white/10">
           <Quote className="size-9 text-lavender-300" aria-hidden />
           <p className="font-serif text-xl leading-relaxed text-white">“{v.text}”</p>
           <p className="mt-auto">
@@ -156,11 +156,11 @@ export function Voices() {
   );
 }
 
-export function VideoShowcase() {
+export function VideoShowcase({ items: VIDEOS }: { items: VideoItem[] }) {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       {VIDEOS.map((v, i) => (
-        <Reveal key={v.src} delay={i * 0.1} className="flex flex-col gap-3">
+        <Reveal key={`${v.src}-${i}`} delay={i * 0.1} className="flex flex-col gap-3">
           <div className="overflow-hidden rounded-3xl bg-plum-950 shadow-[0_24px_48px_-28px_rgba(31,13,46,0.8)]">
             <video src={v.src} poster={v.poster} controls preload="none" playsInline className="aspect-video w-full bg-plum-950" aria-label={v.title} />
           </div>
@@ -174,10 +174,10 @@ export function VideoShowcase() {
   );
 }
 
-export function NewsTeaser() {
+export function NewsTeaser({ items }: { items: PressItem[] }) {
   return (
     <div className="flex flex-col gap-8">
-      <PressGrid limit={4} />
+      <PressGrid items={items} limit={4} />
       <div>
         <Button asChild variant="outline">
           <Link href="/news">

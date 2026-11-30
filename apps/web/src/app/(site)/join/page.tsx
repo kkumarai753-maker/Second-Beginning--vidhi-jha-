@@ -1,28 +1,28 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import Image from "@/components/site/smart-image";
 import { Check, MessageCircle } from "lucide-react";
 import { JoinForm } from "@/components/site/join-form";
 import { Button } from "@/components/ui/button";
 import { getSite } from "@/lib/api";
-import { BENEFITS } from "@/lib/content";
 import { waUrl } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Become a Member" };
 export const revalidate = 60;
 
 export default async function JoinPage() {
-  const { settings } = await getSite();
+  const { settings, content } = await getSite();
+  const { join, membership } = content;
   return (
     <section className="relative overflow-hidden bg-lavender-50">
       <div aria-hidden className="pointer-events-none absolute -top-40 -left-40 size-[34rem] rounded-full bg-lavender-200/70 blur-3xl" />
       <div className="container-page relative grid gap-12 py-16 lg:grid-cols-[0.9fr_1.1fr] lg:py-24">
         <div className="flex flex-col gap-6">
           <p className="eyebrow text-forest-800">Become a member</p>
-          <h1 className="text-5xl leading-[1.06] font-semibold text-primary sm:text-6xl">Your best chapter begins here.</h1>
-          <p className="text-xl text-muted-foreground">Fill this short form — it takes about 2 minutes. Our team will call you to welcome you personally.</p>
+          <h1 className="text-5xl leading-[1.06] font-semibold text-primary sm:text-6xl">{join.title}</h1>
+          <p className="text-xl text-muted-foreground">{join.text}</p>
           <ul className="flex flex-col gap-3">
-            {BENEFITS.map((b) => (
-              <li key={b} className="flex items-center gap-3 text-lg font-semibold">
+            {membership.benefits.map((b, i) => (
+              <li key={`${b}-${i}`} className="flex items-center gap-3 text-lg font-semibold">
                 <span className="grid size-8 place-items-center rounded-full bg-forest-800 text-white">
                   <Check className="size-4" aria-hidden />
                 </span>
@@ -39,10 +39,10 @@ export default async function JoinPage() {
             </Button>
           </div>
           <div className="relative mt-2 hidden aspect-[16/10] overflow-hidden rounded-3xl lg:block">
-            <Image src="/images/meri-kahani-gathering.jpg" alt="" fill sizes="480px" className="object-cover" />
+            {join.image && <Image src={join.image} alt="" fill sizes="480px" className="object-cover" />}
           </div>
         </div>
-        <JoinForm fee={settings.membershipFee} />
+        <JoinForm fee={settings.membershipFee} interests={content.activities.items} ageGroups={membership.ageGroups} whatsappNumber={settings.whatsappNumber} />
       </div>
     </section>
   );

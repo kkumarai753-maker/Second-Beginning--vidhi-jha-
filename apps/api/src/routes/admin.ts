@@ -6,8 +6,8 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../lib/prisma";
 import { env } from "../env";
 import { invalidate, CACHE_KEYS } from "../lib/cache";
-import { ADMIN_COOKIE, requireAdmin, signAdmin } from "../middleware/auth";
-import { ah, slugify, SETTING_KEYS } from "../lib/util";
+import { ADMIN_COOKIE, requireAdmin, signAdmin, type AdminClaims } from "../middleware/auth";
+import { ah, CONFIG_KEYS, parseJson, slugify, SETTING_KEYS } from "../lib/util";
 import { waLink } from "../lib/whatsapp";
 
 export const adminRouter = Router();
@@ -330,6 +330,183 @@ adminRouter.put(
         .map(([key, value]) => prisma.setting.upsert({ where: { key }, create: { key, value: value! }, update: { value: value! } })),
     );
     await invalidate(CACHE_KEYS.site);
+    res.json({ ok: true });
+  }),
+);
+
+/* ---------- Website editor: content, theme (colours), homepage layout ---------- */
+adminRouter.get(
+  "/site-config",
+  ah(async (_req, res) => {
+    const rows = await prisma.setting.findMany({ where: { key: { in: [...CONFIG_KEYS] } } });
+    const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    res.json({ content: parseJson(map.content), theme: parseJson(map.theme), layout: parseJson(map.layout) });
+  }),
+);
+
+adminRouter.put(
+  "/site-config",
+  ah(async (req, res) => {
+    const body = z
+      .object({ content: z.record(z.string(), z.unknown()).optional(), theme: z.record(z.string(), z.unknown()).optional(), layout: z.record(z.string(), z.unknown()).optional() })
+      .parse(req.body);
+    const ops = Object.entries(body)
+      .filter(([, v]) => v !== undefined)
+      .map(([key, v]) => {
+        const value = JSON.stringify(v);
+        if (value.length > 400_000) throw new Error(`${key} is too large`);
+        return prisma.setting.upsert({ where: { key }, create: { key, value }, update: { value } });
+      });
+    await prisma.$transaction(ops);
+    await invalidate(CACHE_KEYS.site);
+    res.json({ ok: true });
+  }),
+);
+
+/** Removes one saved section so the website falls back to its built-in default. */
+adminRouter.delete(
+  "/site-config/:key",
+  ah(async (req, res) => {
+    const key = z.enum(CONFIG_KEYS).parse(req.params.key);
+    await prisma.setting.deleteMany({ where: { key } });
+    await invalidate(CACHE_KEYS.site);
+    res.json({ ok: true });
+  }),
+);
+
+/* ---------- Media library (uploads) ---------- */
+const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/svg+xml"];
+
+adminRouter.get(
+  "/media",
+  ah(async (_req, res) => {
+    const items = await prisma.media.findMany({
+      orderBy: { createdAt: "desc" },
+      select: { id: true, filename: true, mime: true, size: true, width: true, height: true, alt: true, createdAt: true },
+    });
+    res.json(items.map((m) => ({ ...m, url: `/api/media/${m.id}` })));
+  }),
+);
+
+adminRouter.post(
+  "/media",
+  ah(async (req, res) => {
+    const b = z
+      .object({
+        filename: z.string().trim().min(1).max(200),
+        mime: z.string().refine((m) => ALLOWED_MIME.includes(m), "Only JPG, PNG, WebP, GIF or SVG images"),
+        data: z.string().min(10), // base64
+        width: z.number().int().positive().optional(),
+        height: z.number().int().positive().optional(),
+        alt: z.string().max(300).optional(),
+      })
+      .parse(req.body);
+    const buf = Buffer.from(b.data, "base64");
+    if (buf.length > 4 * 1024 * 1024) return res.status(400).json({ error: "Image is too large (max 4 MB after compression)" });
+    if (b.mime === "image/svg+xml" && /<script|on\w+=|javascript:/i.test(buf.toString("utf8"))) {
+      return res.status(400).json({ error: "This SVG contains scripts and can’t be used" });
+    }
+    const m = await prisma.media.create({
+      data: { filename: b.filename, mime: b.mime, data: buf, size: buf.length, width: b.width, height: b.height, alt: b.alt },
+      select: { id: true, filename: true, mime: true, size: true, width: true, height: true },
+    });
+    res.status(201).json({ ...m, url: `/api/media/${m.id}` });
+  }),
+);
+
+adminRouter.delete(
+  "/media/:id",
+  ah(async (req, res) => {
+    await prisma.media.delete({ where: { id: String(req.params.id) } });
+    res.json({ ok: true });
+  }),
+);
+
+/* ---------- Gallery ---------- */
+const gallerySchema = z.object({
+  url: z.string().trim().min(1).max(500),
+  caption: z.string().trim().max(200).default(""),
+  order: z.coerce.number().int().default(0),
+});
+adminRouter.get("/gallery", ah(async (_req, res) => res.json(await prisma.galleryImage.findMany({ orderBy: { order: "asc" } }))));
+adminRouter.post(
+  "/gallery",
+  ah(async (req, res) => {
+    const d = gallerySchema.parse(req.body);
+    const last = await prisma.galleryImage.aggregate({ _max: { order: true } });
+    const g = await prisma.galleryImage.create({ data: { ...d, order: d.order || (last._max.order ?? 0) + 1 } });
+    await invalidate(CACHE_KEYS.site);
+    res.status(201).json(g);
+  }),
+);
+adminRouter.patch(
+  "/gallery/:id",
+  ah(async (req, res) => {
+    const g = await prisma.galleryImage.update({ where: { id: String(req.params.id) }, data: gallerySchema.partial().parse(req.body) });
+    await invalidate(CACHE_KEYS.site);
+    res.json(g);
+  }),
+);
+adminRouter.put(
+  "/gallery-order",
+  ah(async (req, res) => {
+    const ids = z.array(z.string()).max(500).parse(req.body.ids);
+    await prisma.$transaction(ids.map((id, i) => prisma.galleryImage.update({ where: { id }, data: { order: i + 1 } })));
+    await invalidate(CACHE_KEYS.site);
+    res.json({ ok: true });
+  }),
+);
+adminRouter.delete(
+  "/gallery/:id",
+  ah(async (req, res) => {
+    await prisma.galleryImage.delete({ where: { id: String(req.params.id) } });
+    await invalidate(CACHE_KEYS.site);
+    res.json({ ok: true });
+  }),
+);
+
+/* ---------- Admin users & password ---------- */
+adminRouter.get(
+  "/users",
+  ah(async (_req, res) => {
+    res.json(await prisma.adminUser.findMany({ select: { id: true, name: true, email: true, createdAt: true }, orderBy: { createdAt: "asc" } }));
+  }),
+);
+
+adminRouter.post(
+  "/users",
+  ah(async (req, res) => {
+    const d = z
+      .object({ name: z.string().trim().min(2).max(80), email: z.string().trim().toLowerCase().email(), password: z.string().min(8, "Password must be at least 8 characters").max(100) })
+      .parse(req.body);
+    if (await prisma.adminUser.findUnique({ where: { email: d.email } })) return res.status(400).json({ error: "This email is already an admin" });
+    const u = await prisma.adminUser.create({
+      data: { name: d.name, email: d.email, passwordHash: await bcrypt.hash(d.password, 12) },
+      select: { id: true, name: true, email: true, createdAt: true },
+    });
+    res.status(201).json(u);
+  }),
+);
+
+adminRouter.delete(
+  "/users/:id",
+  ah(async (req, res) => {
+    const me = (req as unknown as { admin: AdminClaims }).admin;
+    if (String(req.params.id) === me.sub) return res.status(400).json({ error: "You can’t remove your own account" });
+    if ((await prisma.adminUser.count()) <= 1) return res.status(400).json({ error: "At least one admin is required" });
+    await prisma.adminUser.delete({ where: { id: String(req.params.id) } });
+    res.json({ ok: true });
+  }),
+);
+
+adminRouter.post(
+  "/password",
+  ah(async (req, res) => {
+    const me = (req as unknown as { admin: AdminClaims }).admin;
+    const d = z.object({ current: z.string().min(1), next: z.string().min(8, "New password must be at least 8 characters").max(100) }).parse(req.body);
+    const u = await prisma.adminUser.findUnique({ where: { id: me.sub } });
+    if (!u || !(await bcrypt.compare(d.current, u.passwordHash))) return res.status(400).json({ error: "Current password is wrong" });
+    await prisma.adminUser.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(d.next, 12) } });
     res.json({ ok: true });
   }),
 );

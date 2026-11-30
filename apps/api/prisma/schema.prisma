@@ -135,3 +135,16 @@ model AdminUser {
   passwordHash String
   createdAt    DateTime @default(now())
 }
+
+/// Images uploaded from the admin panel (logo, photos), served at /api/media/:id
+model Media {
+  id        String   @id @default(cuid())
+  filename  String
+  mime      String
+  data      Bytes
+  size      Int
+  width     Int?
+  height    Int?
+  alt       String?
+  createdAt DateTime @default(now())
+}

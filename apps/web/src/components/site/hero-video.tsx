@@ -5,13 +5,13 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, MessageCircle, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { ORG } from "@/lib/content";
+import type { SiteContent } from "@/lib/content";
 import { waUrl } from "@/lib/utils";
 
-const WORDS = ORG.pillars; // Connect · Learn · Inspire · Celebrate
 
 /** Full-bleed hero with a muted loop of real event footage. */
-export function HeroVideo({ whatsappNumber }: { whatsappNumber: string }) {
+export function HeroVideo({ whatsappNumber, hero, brand }: { whatsappNumber: string; hero: SiteContent["hero"]; brand: SiteContent["brand"] }) {
+  const WORDS = brand.pillars.length ? brand.pillars : ["Connect"];
   const ref = React.useRef<HTMLVideoElement>(null);
   const reduce = useReducedMotion();
   const [playing, setPlaying] = React.useState(true);
@@ -28,7 +28,7 @@ export function HeroVideo({ whatsappNumber }: { whatsappNumber: string }) {
     if (reduce) return;
     const t = setInterval(() => setWord((w) => (w + 1) % WORDS.length), 2200);
     return () => clearInterval(t);
-  }, [reduce]);
+  }, [reduce, WORDS.length]);
 
   const toggle = () => {
     const v = ref.current;
@@ -47,8 +47,8 @@ export function HeroVideo({ whatsappNumber }: { whatsappNumber: string }) {
       <video
         ref={ref}
         className="absolute inset-0 -z-10 size-full object-cover"
-        src="/videos/hero-loop.mp4"
-        poster="/images/celebration-dance.jpg"
+        src={hero.videoUrl || undefined}
+        poster={hero.posterUrl}
         autoPlay
         muted
         loop
@@ -65,7 +65,7 @@ export function HeroVideo({ whatsappNumber }: { whatsappNumber: string }) {
           animate={{ opacity: 1, y: 0 }}
           className="eyebrow w-fit rounded-full bg-white/10 px-4 py-2 text-lavender-100 ring-1 ring-white/20 backdrop-blur"
         >
-          A community for women 50+ · Nagpur
+          {hero.kicker}
         </motion.p>
         <motion.h1
           initial={reduce ? false : { opacity: 0, y: 18 }}
@@ -73,7 +73,7 @@ export function HeroVideo({ whatsappNumber }: { whatsappNumber: string }) {
           transition={{ delay: 0.1, duration: 0.6 }}
           className="max-w-3xl text-5xl leading-[1.04] font-semibold sm:text-6xl lg:text-7xl"
         >
-          Your best chapter begins here.
+          {hero.title}
         </motion.h1>
         <motion.p
           initial={reduce ? false : { opacity: 0, y: 18 }}
@@ -81,22 +81,22 @@ export function HeroVideo({ whatsappNumber }: { whatsappNumber: string }) {
           transition={{ delay: 0.2, duration: 0.6 }}
           className="max-w-xl text-xl text-lavender-100"
         >
-          {ORG.about}
+          {hero.text}
         </motion.p>
 
         <p className="flex items-center gap-3 text-2xl font-semibold sm:text-3xl" aria-live="off">
-          <span className="font-serif italic text-lavender-300">Together we</span>
+          <span className="font-serif italic text-lavender-300">{hero.rotatingPrefix}</span>
           <span className="relative inline-flex h-[1.35em] min-w-[8ch] items-center overflow-hidden">
             <AnimatePresence mode="wait" initial={false}>
               <motion.span
-                key={WORDS[word]}
+                key={WORDS[word % WORDS.length]}
                 initial={reduce ? false : { y: "60%", opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 exit={{ y: "-60%", opacity: 0 }}
                 transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                 className="font-serif"
               >
-                {WORDS[word].toLowerCase()}.
+                {(WORDS[word % WORDS.length] ?? "").toLowerCase()}.
               </motion.span>
             </AnimatePresence>
           </span>
@@ -105,16 +105,16 @@ export function HeroVideo({ whatsappNumber }: { whatsappNumber: string }) {
         <div className="flex flex-wrap gap-3">
           <Button asChild size="lg" variant="light">
             <Link href="/join">
-              Join the Community <ArrowRight />
+              {hero.joinLabel} <ArrowRight />
             </Link>
           </Button>
           <Button asChild size="lg" variant="whatsapp">
             <a href={waUrl(whatsappNumber, "Namaste! I'd like to join Second Beginning. Please share the details.")} target="_blank" rel="noopener">
-              <MessageCircle /> WhatsApp Vidhi ji
+              <MessageCircle /> {hero.whatsappLabel}
             </a>
           </Button>
         </div>
-        <p className="font-serif text-2xl text-lavender-100 italic">“{ORG.hinglish}”</p>
+        <p className="font-serif text-2xl text-lavender-100 italic">“{brand.hinglish}”</p>
       </div>
 
       <button

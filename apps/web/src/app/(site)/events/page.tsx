@@ -13,15 +13,15 @@ export default async function EventsPage() {
     <>
       <PageHero
         eyebrow="Upcoming events"
-        title="Come as a guest. Stay as a friend."
-        text="Register in seconds and we’ll send you the details and a reminder on WhatsApp."
-        image="/images/celebration-dance.jpg"
+        title={site.content.events.title}
+        text={site.content.events.pageText}
+        image={site.content.events.pageImage}
       />
       <section className="container-page py-24">
         {site.events.length ? (
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {site.events.map((e) => (
-              <EventCard key={e.id} event={e} />
+              <EventCard key={e.id} event={e} whatsappNumber={site.settings.whatsappNumber} />
             ))}
           </div>
         ) : (
@@ -32,7 +32,7 @@ export default async function EventsPage() {
           </div>
         )}
       </section>
-      <CtaBand whatsappNumber={site.settings.whatsappNumber} />
+      <CtaBand whatsappNumber={site.settings.whatsappNumber} cta={site.content.cta} />
     </>
   );
 }

@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/
 import { NAV } from "@/lib/content";
 import { cn, waUrl } from "@/lib/utils";
 import type { Settings } from "@/lib/api";
+import type { SiteContent } from "@/lib/content";
 
 function TextSizeToggle() {
   const [large, setLarge] = React.useState(false);
@@ -41,7 +42,7 @@ function TextSizeToggle() {
   );
 }
 
-export function SiteHeader({ settings }: { settings: Settings }) {
+export function SiteHeader({ settings, brand }: { settings: Settings; brand: SiteContent["brand"] }) {
   const pathname = usePathname();
   const [scrolled, setScrolled] = React.useState(false);
   const [open, setOpen] = React.useState(false);
@@ -61,7 +62,8 @@ export function SiteHeader({ settings }: { settings: Settings }) {
       <div className="bg-plum-900 text-[0.85rem] text-lavender-100">
         <div className="container-page flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-1">
           <p className="py-2">
-            Registered Section 8 NGO<span className="hidden sm:inline"> · NGO DARPAN {settings.darpan}</span> · Nagpur
+            {brand.topBarText}
+            {settings.darpan && <span className="hidden sm:inline"> · NGO DARPAN {settings.darpan}</span>} · {brand.city}
           </p>
           <div className="hidden items-center gap-2 md:flex">
             <a href={`mailto:${settings.email}`} className="inline-flex h-11 items-center gap-2 rounded-full px-3 font-semibold hover:bg-white/10">
@@ -80,7 +82,7 @@ export function SiteHeader({ settings }: { settings: Settings }) {
         )}
       >
         <div className="container-page flex h-20 items-center justify-between gap-6">
-          <Logo />
+          <Logo brand={brand} />
           <nav aria-label="Main" className="hidden items-center gap-0.5 xl:flex">
             {NAV.map((n) => (
               <Link
@@ -108,7 +110,7 @@ export function SiteHeader({ settings }: { settings: Settings }) {
               </DialogTrigger>
               <DialogContent side="right">
                 <DialogTitle className="sr-only">Menu</DialogTitle>
-                <Logo className="pr-12" />
+                <Logo brand={brand} className="pr-12" />
                 <nav aria-label="Mobile" className="flex flex-col gap-1">
                   {NAV.map((n) => (
                     <Link

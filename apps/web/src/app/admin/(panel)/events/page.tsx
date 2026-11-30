@@ -5,9 +5,10 @@ import { CalendarPlus, Eye, EyeOff, MessageCircle, Pencil, Trash2, Users } from 
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge, Card } from "@/components/ui/card";
-import { Input, Label, NativeSelect, Textarea } from "@/components/ui/form-controls";
+import { Input, Label, Textarea } from "@/components/ui/form-controls";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { adminApi, ApiError } from "@/lib/admin-api";
+import { ImageField } from "@/components/admin/fields";
 import { formatEventDate } from "@/lib/utils";
 
 type AdminEvent = {
@@ -23,22 +24,22 @@ type AdminEvent = {
 };
 type Rsvp = { id: string; name: string; phone: string; guests: number; createdAt: string; whatsappUrl: string };
 
-const PHOTOS = [
-  { url: "/images/members-together.jpg", label: "Members together" },
-  { url: "/images/meri-kahani-gathering.jpg", label: "Meri Kahani gathering" },
-  { url: "/images/core-committee-award.jpg", label: "Core committee" },
-  { url: "/images/celebration-dance.jpg", label: "Celebration dance" },
-  { url: "/images/joyful-moments.jpg", label: "Joyful moments" },
-  { url: "/images/lamp-lighting.jpg", label: "Lamp lighting" },
-  { url: "/images/speaker-on-stage.jpg", label: "Speaker on stage" },
-  { url: "/images/audience-smiles.jpg", label: "Audience" },
-];
 
 /** ISO → value for <input type="datetime-local"> in IST */
 function toLocalInput(iso: string | null) {
   if (!iso) return "";
   const d = new Date(new Date(iso).getTime() + 5.5 * 3600_000);
   return d.toISOString().slice(0, 16);
+}
+
+function EventPhoto({ initial }: { initial: string }) {
+  const [url, setUrl] = React.useState(initial);
+  return (
+    <>
+      <ImageField label="Photo" value={url} onChange={setUrl} />
+      <input type="hidden" name="imageUrl" value={url} />
+    </>
+  );
 }
 
 export default function EventsAdminPage() {
@@ -173,18 +174,10 @@ export default function EventsAdminPage() {
               <Label htmlFor="description">Description</Label>
               <Textarea id="description" name="description" defaultValue={current?.description} required />
             </div>
-            <div className="flex flex-col gap-2">
-              <Label htmlFor="imageUrl">Photo</Label>
-              <NativeSelect id="imageUrl" name="imageUrl" defaultValue={current?.imageUrl ?? PHOTOS[0].url}>
-                {PHOTOS.map((p) => (
-                  <option key={p.url} value={p.url}>
-                    {p.label}
-                  </option>
-                ))}
-                {current?.imageUrl && !PHOTOS.some((p) => p.url === current.imageUrl) && <option value={current.imageUrl}>Current photo</option>}
-              </NativeSelect>
+            <div className="sm:col-span-2">
+              <EventPhoto initial={current?.imageUrl ?? "/images/members-together.jpg"} />
             </div>
-            <label className="flex items-center gap-3 self-end rounded-xl border p-3 font-bold">
+            <label className="flex items-center gap-3 rounded-xl border p-3 font-bold sm:col-span-2">
               <input type="checkbox" name="isPublished" defaultChecked={current?.isPublished ?? true} className="size-5 accent-[#3c1854]" />
               Show on website
             </label>

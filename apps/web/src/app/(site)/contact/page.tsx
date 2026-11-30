@@ -10,12 +10,12 @@ export const metadata: Metadata = { title: "Contact" };
 export const revalidate = 60;
 
 export default async function ContactPage() {
-  const { settings } = await getSite();
+  const { settings, content } = await getSite();
   const mapSrc =
     settings.mapEmbedUrl || `https://maps.google.com/maps?q=${encodeURIComponent("Kunal Housing Society, Jaitala, Nagpur 440036")}&output=embed`;
   return (
     <>
-      <PageHero eyebrow="Contact us" title="We’d love to hear from you" text="Call, write, WhatsApp — or drop by our office in Jaitala, Nagpur." />
+      <PageHero eyebrow={content.contact.eyebrow} title={content.contact.pageTitle} text={content.contact.pageText} />
       <section className="container-page grid gap-10 py-24 lg:grid-cols-[1fr_1.1fr]">
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-5 rounded-3xl border bg-white p-7">
@@ -53,7 +53,7 @@ export default async function ContactPage() {
           </div>
         </div>
         <div className="rounded-3xl bg-forest-800 p-2">
-          <ContactForm />
+          <ContactForm whatsappNumber={settings.whatsappNumber} />
         </div>
       </section>
     </>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { FileCheck2, Landmark, MapPin } from "lucide-react";
+import Image from "@/components/site/smart-image";
 import { PageHero, TeamGrid, CtaBand } from "@/components/site/blocks";
 import { FounderSpotlight, JourneyTimeline } from "@/components/site/story";
 import { SectionHeading } from "@/components/site/section-heading";
@@ -14,57 +14,55 @@ export const revalidate = 60;
 
 export default async function AboutPage() {
   const site = await getSite();
-  const { settings } = site;
+  const { settings, content } = site;
+  const { about, brand } = content;
 
   return (
     <>
-      <PageHero eyebrow="About us" title="A community where women 50+ begin again" text={ORG.about} image="/images/core-committee-award.jpg" />
+      <PageHero eyebrow="About us" title={about.heroTitle} text={brand.about} image={about.heroImage} />
 
       <section className="container-page grid items-center gap-14 py-20 sm:py-24 lg:grid-cols-2">
         <Reveal className="flex flex-col gap-5 text-lg text-muted-foreground">
-          <SectionHeading align="left" eyebrow="Our story" title="Why Second Beginning?" />
-          <p>
-            After 50, life often changes — children grow up, responsibilities shift, and there is suddenly more time for yourself. Second
-            Beginning was started by Vidhi Jha so that this time becomes the best chapter: full of friendship, learning, health and joy.
-          </p>
-          <p>
-            Since our launch on {ORG.launched}, women from every walk of life — homemakers, doctors, advocates, architects, teachers and
-            entrepreneurs — have come together to share their stories, learn, celebrate and give back to society.
-          </p>
-          <p className="font-serif text-2xl text-forest-800 italic">“{ORG.hinglish}”</p>
+          <SectionHeading align="left" eyebrow="Our story" title={about.storyTitle} />
+          <p className="whitespace-pre-line">{about.story}</p>
+          <p className="font-serif text-2xl text-forest-800 italic">“{brand.hinglish}”</p>
         </Reveal>
-        <Reveal delay={0.1} className="relative aspect-[3/2] overflow-hidden rounded-3xl">
-          <Image src="/images/meri-kahani-gathering.jpg" alt="Women gathered for Meri Kahani, Meri Zubani" fill sizes="(min-width:1024px) 560px, 100vw" className="object-cover" />
-        </Reveal>
+        {about.storyImage && (
+          <Reveal delay={0.1} className="relative aspect-[3/2] overflow-hidden rounded-3xl">
+            <Image src={about.storyImage} alt="" fill sizes="(min-width:1024px) 560px, 100vw" className="object-cover" />
+          </Reveal>
+        )}
       </section>
 
-      <FounderSpotlight message={settings.directorMessage} />
+      <FounderSpotlight founder={content.founder} message={settings.directorMessage} />
 
       <section className="container-page flex flex-col gap-10 py-20 sm:py-24">
-        <SectionHeading eyebrow="What we stand for" title="Our vision & mission" />
-        <VisionMission />
+        <SectionHeading eyebrow="What we stand for" title={content.visionMission.title} />
+        <VisionMission vision={content.visionMission.vision} mission={content.visionMission.mission} />
       </section>
 
-      <section className="bg-lavender-50 py-20 sm:py-24">
-        <div className="container-page flex flex-col gap-14">
-          <SectionHeading eyebrow="Our journey so far" title="Every programme, a new beginning" />
-          <JourneyTimeline />
-        </div>
-      </section>
+      {content.journey.items.length > 0 && (
+        <section className="bg-lavender-50 py-20 sm:py-24">
+          <div className="container-page flex flex-col gap-14">
+            <SectionHeading eyebrow={content.journey.eyebrow} title={content.journey.title} />
+            <JourneyTimeline items={content.journey.items} />
+          </div>
+        </section>
+      )}
 
       <section className="container-page flex flex-col gap-12 py-20 sm:py-24">
-        <SectionHeading eyebrow="Our team" title="The women behind Second Beginning" />
+        <SectionHeading eyebrow={content.team.eyebrow} title={content.team.title} />
         <TeamGrid team={site.team} />
       </section>
 
       <section className="bg-white py-20 sm:py-24">
         <div className="container-page flex flex-col gap-12">
-          <SectionHeading eyebrow="Transparency" title="Registered & recognised" text="Second Beginning Welfare Foundation is a registered not-for-profit company." />
+          <SectionHeading eyebrow="Transparency" title="Registered & recognised" text={`${ORG.legalName} is a registered not-for-profit company.`} />
           <div className="grid gap-5 md:grid-cols-3">
             {[
               { icon: Landmark, title: "Section 8 Company", text: `Incorporated on ${ORG.incorporated} under the Companies Act, 2013 (Ministry of Corporate Affairs).`, value: `CIN: ${settings.cin}` },
               { icon: FileCheck2, title: "NGO DARPAN (NITI Aayog)", text: "Registered on the national NGO DARPAN portal. Sectors: Women’s Development & Empowerment, Aged/Elderly.", value: `ID: ${settings.darpan}` },
-              { icon: MapPin, title: "Registered office", text: settings.address, value: "Nagpur, Maharashtra" },
+              { icon: MapPin, title: "Registered office", text: settings.address, value: brand.city },
             ].map(({ icon: Icon, title, text, value }) => (
               <Reveal key={title} className="flex flex-col gap-4 rounded-3xl border bg-white p-7">
                 <span className="grid size-12 place-items-center rounded-full bg-primary text-white">
@@ -79,7 +77,7 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      <CtaBand whatsappNumber={settings.whatsappNumber} />
+      <CtaBand whatsappNumber={settings.whatsappNumber} cta={content.cta} />
     </>
   );
 }

@@ -24,6 +24,11 @@ export async function adminApi<T>(path: string, init: RequestInit & { json?: unk
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(data.error ?? "Request failed", res.status, data.issues);
+  // after any change, refresh the public website straight away
+  const method = (rest.method ?? "GET").toUpperCase();
+  if (method !== "GET" && !/^\/(login|logout|password|media)/.test(path)) {
+    fetch("/revalidate", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
+  }
   return data as T;
 }
 
