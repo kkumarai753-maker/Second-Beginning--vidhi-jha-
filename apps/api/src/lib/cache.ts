@@ -5,7 +5,9 @@ const memory = new Map<string, { value: string; expires: number }>();
 
 export async function cached<T>(key: string, ttlSeconds: number, load: () => Promise<T>): Promise<T> {
   // Without Redis each serverless instance has its own memory, so keep it short-lived.
-  if (!redis) ttlSeconds = Math.min(ttlSeconds, 5);
+  // Without Redis each serverless instance has its own memory and can't see another instance's
+  // invalidation, so read straight from the database to keep admin changes instantly visible.
+  if (!redis) return load();
   try {
     if (redis) {
       const hit = await redis.get(key);

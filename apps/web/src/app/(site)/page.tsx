@@ -14,7 +14,7 @@ import { ContactForm } from "@/components/site/contact-form";
 import { Button } from "@/components/ui/button";
 import { getSite, type SiteData } from "@/lib/api";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 /** Each homepage section; the order and visibility come from Admin → Homepage layout. */
 const SECTIONS: Record<string, (site: SiteData) => React.ReactNode> = {

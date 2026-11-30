@@ -8,7 +8,7 @@ import { waUrl } from "@/lib/utils";
 import { QUICK_MESSAGES } from "@/lib/wa-messages";
 
 export const metadata: Metadata = { title: "Become a Member" };
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function JoinPage() {
   const { settings, content } = await getSite();

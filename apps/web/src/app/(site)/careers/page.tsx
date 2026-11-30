@@ -8,7 +8,7 @@ import { waUrl } from "@/lib/utils";
 import { QUICK_MESSAGES } from "@/lib/wa-messages";
 
 export const metadata: Metadata = { title: "Careers", description: "Jobs, internships and volunteering at Second Beginning Welfare Foundation, Nagpur." };
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function CareersPage() {
   const [site, jobs] = await Promise.all([getSite(), getCareers()]);

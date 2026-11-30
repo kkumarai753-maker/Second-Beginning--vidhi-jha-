@@ -5,7 +5,7 @@ import { EventCard } from "@/components/site/events";
 import { getSite } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Events" };
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function EventsPage() {
   const site = await getSite();

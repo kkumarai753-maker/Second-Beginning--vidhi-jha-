@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { mergeContent, mergeLayout, mergeTheme, type Layout, type SiteContent, type Theme } from "./content";
 
 // Server-side data access. The Express API is reached directly from the server;
@@ -111,10 +112,11 @@ function finalize(raw: RawSiteData): SiteData {
 }
 export const FALLBACK: SiteData = finalize(FALLBACK_RAW);
 
-export async function getSite(): Promise<SiteData> {
+/** Always reads live data, so anything saved in the admin panel shows on the very next page load. */
+export const getSite = cache(async function getSite(): Promise<SiteData> {
   if (!API_URL) return FALLBACK;
   try {
-    const res = await fetch(`${API_URL}/api/site`, { next: { revalidate: 60, tags: ["site"] } });
+    const res = await fetch(`${API_URL}/api/site`, { cache: "no-store" });
     if (!res.ok) throw new Error(String(res.status));
     const data = (await res.json()) as RawSiteData;
     // fall back to env WhatsApp number when not yet set in admin
@@ -123,12 +125,12 @@ export async function getSite(): Promise<SiteData> {
   } catch {
     return FALLBACK;
   }
-}
+});
 
 export async function getCareers(): Promise<Job[]> {
   if (!API_URL) return [];
   try {
-    const res = await fetch(`${API_URL}/api/careers`, { next: { revalidate: 60, tags: ["site"] } });
+    const res = await fetch(`${API_URL}/api/careers`, { cache: "no-store" });
     if (!res.ok) return [];
     return (await res.json()) as Job[];
   } catch {

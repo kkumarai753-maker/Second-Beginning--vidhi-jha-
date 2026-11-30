@@ -5,7 +5,7 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { getSite } from "@/lib/api";
 
 export const metadata: Metadata = { title: "In the News" };
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function NewsPage() {
   const { settings, content } = await getSite();

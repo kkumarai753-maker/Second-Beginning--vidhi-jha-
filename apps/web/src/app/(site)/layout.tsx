@@ -4,6 +4,8 @@ import { WhatsAppFab } from "@/components/site/whatsapp-fab";
 import { getSite } from "@/lib/api";
 import { themeCss } from "@/lib/content";
 
+export const dynamic = "force-dynamic";
+
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const { settings, content, theme } = await getSite();
   return (

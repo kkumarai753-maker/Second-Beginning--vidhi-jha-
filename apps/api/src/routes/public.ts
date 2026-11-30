@@ -60,7 +60,7 @@ publicRouter.get(
         stats: { members, eventsHeld },
       };
     });
-    res.set("Cache-Control", "public, max-age=30, stale-while-revalidate=120").json(data);
+    res.set("Cache-Control", "no-store").json(data);
   }),
 );
 
@@ -100,10 +100,10 @@ publicRouter.get(
   ah(async (_req, res) => {
     const events = await prisma.event.findMany({
       where: { isPublished: true },
-      orderBy: [{ startsAt: { sort: "desc", nulls: "first" } }],
+      orderBy: [{ startsAt: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
       include: { _count: { select: { rsvps: true } } },
     });
-    res.json(events.map(({ _count, ...e }) => ({ ...e, rsvpCount: _count.rsvps })));
+    res.set("Cache-Control", "no-store").json(events.map(({ _count, ...e }) => ({ ...e, rsvpCount: _count.rsvps })));
   }),
 );
 
@@ -168,7 +168,7 @@ publicRouter.get(
       where: { isOpen: true, OR: [{ lastDate: null }, { lastDate: { gte: new Date(Date.now() - 24 * 3600_000) } }] },
       orderBy: { createdAt: "desc" },
     });
-    res.set("Cache-Control", "public, max-age=30").json(jobs);
+    res.set("Cache-Control", "no-store").json(jobs);
   }),
 );
 

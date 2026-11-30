@@ -4,7 +4,7 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { getSite } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Activities" };
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function ActivitiesPage() {
   const { settings, content } = await getSite();

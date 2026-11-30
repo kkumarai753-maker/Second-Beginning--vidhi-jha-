@@ -10,7 +10,7 @@ import { getSite } from "@/lib/api";
 import { ORG } from "@/lib/content";
 
 export const metadata: Metadata = { title: "About Us" };
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function AboutPage() {
   const site = await getSite();

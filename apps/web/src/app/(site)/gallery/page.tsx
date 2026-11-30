@@ -4,7 +4,7 @@ import { Gallery } from "@/components/site/gallery";
 import { getSite } from "@/lib/api";
 
 export const metadata: Metadata = { title: "Gallery" };
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function GalleryPage() {
   const site = await getSite();
