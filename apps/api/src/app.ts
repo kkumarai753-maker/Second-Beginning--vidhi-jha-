@@ -29,8 +29,12 @@ export function createApp() {
     res.json({ ok: db === "ok", db, redis: cache });
   });
 
-  // Friendly status page when someone opens the API link in a browser
-  app.get(["/", "/api"], async (_req, res) => {
+  // Opening the backend link in a browser goes straight to the admin panel on the website
+  const adminUrl = (process.env.ADMIN_URL || `${env.CORS_ORIGIN.split(",")[0].trim()}/admin`).replace(/\/+$/, "");
+  app.get(["/", "/admin", "/api"], (_req, res) => res.redirect(302, adminUrl));
+
+  // Server / database status page
+  app.get("/status", async (_req, res) => {
     const db = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
     const [members, enquiries, events] = db
       ? await Promise.all([prisma.enquiry.count({ where: { status: "MEMBER" } }), prisma.enquiry.count(), prisma.event.count()])
@@ -41,7 +45,7 @@ export function createApp() {
 <title>Second Beginning API</title><style>body{font-family:system-ui,sans-serif;background:#f8f4fc;color:#241b2e;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}
 main{background:#fff;border-radius:20px;padding:32px;max-width:460px;width:100%;box-shadow:0 20px 40px -24px rgba(60,24,84,.45)}h1{color:#3c1854;margin:0 0 4px}p{color:#5f566b;margin:0 0 20px}
 table{width:100%;border-collapse:collapse}td{padding:10px 0;border-top:1px solid #e6ddef}</style></head><body><main>
-<h1>Second Beginning API</h1><p>Backend for the Second Beginning website and admin panel.</p><table>
+<h1>Second Beginning API</h1><p>Backend for the Second Beginning website and admin panel. <a href="${adminUrl}" style="color:#3c1854;font-weight:700">Open admin panel →</a></p><table>
 ${row("Server", "Running ✓")}${row("Database", db ? "Connected ✓" : "Not connected ✗", db)}${row("Redis cache", redis ? "Connected" : "Not set (optional)")}
 ${row("Enquiries saved", String(enquiries))}${row("Members", String(members))}${row("Events", String(events))}</table></main></body></html>`);
   });
