@@ -42,6 +42,7 @@ export const SETTING_KEYS = [
   "darpan",
   "directorMessage",
   "mapEmbedUrl",
+  "whatsappCommunity",
 ] as const;
 /** JSON documents edited in the admin "Website editor" (stored in the Setting table). */
 export const CONFIG_KEYS = ["content", "theme", "layout"] as const;

@@ -4,7 +4,7 @@ import { z } from "zod";
 import { prisma } from "../lib/prisma";
 import { cached, CACHE_KEYS } from "../lib/cache";
 import { ah, CONFIG_KEYS, parseJson, refCode, SETTING_KEYS } from "../lib/util";
-import { waLink } from "../lib/whatsapp";
+import { waLink, waTemplates } from "../lib/whatsapp";
 import { enqueue } from "../jobs/queue";
 
 export const publicRouter = Router();
@@ -90,10 +90,7 @@ publicRouter.post(
     await enqueue({ kind: "admin-alert", enquiryId: enquiry.id });
 
     const settings = await loadSettings();
-    const text =
-      enquiry.type === "MEMBERSHIP"
-        ? `Namaste! I'm ${enquiry.name}. I just applied to join Second Beginning (ref ${enquiry.refCode}). Please share the next steps.`
-        : `Namaste! I'm ${enquiry.name} (ref ${enquiry.refCode}). ${enquiry.message ?? ""}`.trim();
+    const text = enquiry.type === "MEMBERSHIP" ? waTemplates.membership(enquiry) : waTemplates.contact(enquiry);
     res.status(201).json({ refCode: enquiry.refCode, whatsappUrl: waLink(settings.whatsappNumber, text) });
   }),
 );
@@ -137,7 +134,14 @@ publicRouter.post(
     const settings = await loadSettings();
     res.status(201).json({
       ok: true,
-      whatsappUrl: waLink(settings.whatsappNumber, `Namaste! I'm ${body.name}. I've registered for "${event.title}"${body.guests ? ` with ${body.guests} guest(s)` : ""}.`),
+      whatsappUrl: waLink(
+        settings.whatsappNumber,
+        waTemplates.rsvp({
+          ...body,
+          event: event.title,
+          when: event.startsAt?.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Kolkata" }),
+        }),
+      ),
     });
   }),
 );
@@ -153,5 +157,45 @@ publicRouter.get(
       .set("Cache-Control", "public, max-age=31536000, immutable")
       .set("Cross-Origin-Resource-Policy", "cross-origin")
       .send(Buffer.from(m.data));
+  }),
+);
+
+/* ---------- Careers ---------- */
+publicRouter.get(
+  "/careers",
+  ah(async (_req, res) => {
+    const jobs = await prisma.job.findMany({
+      where: { isOpen: true, OR: [{ lastDate: null }, { lastDate: { gte: new Date(Date.now() - 24 * 3600_000) } }] },
+      orderBy: { createdAt: "desc" },
+    });
+    res.set("Cache-Control", "public, max-age=30").json(jobs);
+  }),
+);
+
+const applySchema = z.object({
+  name: z.string().trim().min(2, "Please enter your name").max(80),
+  phone: phoneSchema,
+  email: z.string().trim().email("Enter a valid email").max(120).optional().or(z.literal("").transform(() => undefined)),
+  experience: z.string().trim().max(300).optional(),
+  message: z.string().trim().max(1500).optional(),
+  resumeUrl: z.string().trim().url("Enter a valid link").max(500).optional().or(z.literal("").transform(() => undefined)),
+  website: z.string().optional(), // honeypot
+});
+
+publicRouter.post(
+  "/careers/:id/apply",
+  formLimiter,
+  ah(async (req, res) => {
+    const body = applySchema.parse(req.body);
+    if (body.website) return res.status(201).json({ refCode: "SB-OK" });
+    const job = await prisma.job.findFirst({ where: { id: String(req.params.id), isOpen: true } });
+    if (!job) return res.status(404).json({ error: "This vacancy is closed" });
+    const { website: _hp, ...data } = body;
+    const app = await prisma.jobApplication.create({ data: { ...data, jobId: job.id, refCode: refCode() } });
+    const settings = await loadSettings();
+    res.status(201).json({
+      refCode: app.refCode,
+      whatsappUrl: waLink(settings.whatsappNumber, waTemplates.application({ ...app, job: job.title })),
+    });
   }),
 );

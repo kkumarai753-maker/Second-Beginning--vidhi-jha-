@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { FieldError, Input, Label, NativeSelect } from "@/components/ui/form-controls";
 import { formatEventDate } from "@/lib/utils";
 import { submitWithWhatsAppFallback } from "@/lib/submit";
+import { waMessage } from "@/lib/wa-messages";
 import type { EventItem } from "@/lib/api";
 
 function RsvpDialog({ event, whatsappNumber }: { event: EventItem; whatsappNumber: string }) {
@@ -26,7 +27,13 @@ function RsvpDialog({ event, whatsappNumber }: { event: EventItem; whatsappNumbe
     const body = { name: String(fd.get("name") ?? ""), phone: String(fd.get("phone") ?? ""), guests: Number(fd.get("guests") ?? 0) };
     const r = await submitWithWhatsAppFallback(`/api/events/${event.id}/rsvp`, body, {
       number: whatsappNumber,
-      text: `Namaste! I'm ${body.name} (${body.phone}). I'd like to attend "${event.title}"${body.guests ? ` with ${body.guests} friend(s)` : ""}.`,
+      text: waMessage("📅 Event registration", [
+        ["Event", event.title],
+        ["Date", formatEventDate(event.startsAt)?.full],
+        ["Name", body.name],
+        ["Mobile", body.phone],
+        ["Coming with", body.guests ? `${body.guests} friend(s)` : "Just me"],
+      ]),
     });
     if (r.kind === "invalid") {
       setErrors(r.issues ?? {});

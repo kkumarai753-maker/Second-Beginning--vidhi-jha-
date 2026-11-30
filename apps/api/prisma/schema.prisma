@@ -148,3 +148,35 @@ model Media {
   alt       String?
   createdAt DateTime @default(now())
 }
+
+/// Vacancies shown on the Careers page (managed in Admin → Careers)
+model Job {
+  id           String           @id @default(cuid())
+  title        String
+  type         String           @default("Full-time")
+  location     String           @default("Nagpur")
+  description  String
+  requirements String           @default("")
+  lastDate     DateTime?
+  isOpen       Boolean          @default(true)
+  applications JobApplication[]
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model JobApplication {
+  id         String   @id @default(cuid())
+  refCode    String   @unique
+  jobId      String
+  job        Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  name       String
+  phone      String
+  email      String?
+  experience String?
+  message    String?
+  resumeUrl  String?
+  status     String   @default("NEW")
+  createdAt  DateTime @default(now())
+
+  @@index([jobId])
+}

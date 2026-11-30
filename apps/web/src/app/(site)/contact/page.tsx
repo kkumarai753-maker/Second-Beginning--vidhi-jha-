@@ -5,6 +5,7 @@ import { ContactForm } from "@/components/site/contact-form";
 import { Button } from "@/components/ui/button";
 import { getSite } from "@/lib/api";
 import { waUrl } from "@/lib/utils";
+import { QUICK_MESSAGES } from "@/lib/wa-messages";
 
 export const metadata: Metadata = { title: "Contact" };
 export const revalidate = 60;
@@ -43,7 +44,7 @@ export default async function ContactPage() {
               </a>
             )}
             <Button asChild variant="whatsapp" size="lg" className="w-fit">
-              <a href={waUrl(settings.whatsappNumber, "Namaste! I have a question about Second Beginning.")} target="_blank" rel="noopener">
+              <a href={waUrl(settings.whatsappNumber, QUICK_MESSAGES.general)} target="_blank" rel="noopener">
                 <MessageCircle /> Chat on WhatsApp
               </a>
             </Button>

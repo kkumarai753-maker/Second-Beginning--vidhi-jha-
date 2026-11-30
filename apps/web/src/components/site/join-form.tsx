@@ -9,6 +9,7 @@ import { FieldError, Input, Label, Textarea } from "@/components/ui/form-control
 import { cn } from "@/lib/utils";
 import { iconFor, type IconItem } from "@/lib/content";
 import { submitWithWhatsAppFallback } from "@/lib/submit";
+import { waMessage } from "@/lib/wa-messages";
 
 type Form = {
   name: string;
@@ -73,11 +74,15 @@ export function JoinForm({ fee, interests, ageGroups, whatsappNumber }: { fee: s
       { ...form, type: "MEMBERSHIP" },
       {
         number: whatsappNumber,
-        text:
-          `Namaste! I'd like to join Second Beginning.\nName: ${form.name}\nMobile: ${form.phone}` +
-          (form.area ? `\nArea: ${form.area}` : "") +
-          `\nAge group: ${form.ageGroup}\nInterests: ${form.interests.join(", ")}` +
-          (form.message ? `\nMessage: ${form.message}` : ""),
+        text: waMessage("🌸 New membership request", [
+          ["Name", form.name],
+          ["Mobile", form.phone],
+          ["Email", form.email],
+          ["Area", form.area],
+          ["Age group", form.ageGroup],
+          ["Interests", form.interests.join(", ")],
+          ["Message", form.message],
+        ]),
       },
     );
     try {

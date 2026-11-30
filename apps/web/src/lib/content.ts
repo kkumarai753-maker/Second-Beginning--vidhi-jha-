@@ -91,6 +91,7 @@ export type SiteContent = {
   events: { eyebrow: string; title: string; pageText: string; pageImage: string };
   join: { title: string; text: string; image: string };
   footer: { note: string };
+  careers: { title: string; text: string; image: string; emptyTitle: string; emptyText: string };
 };
 
 export type Theme = { primary: string; secondary: string; highlight: string; background: string };
@@ -336,6 +337,13 @@ export const DEFAULT_CONTENT: SiteContent = {
     image: "/images/meri-kahani-gathering.jpg",
   },
   footer: { note: "Made with care in Nagpur" },
+  careers: {
+    title: "Work with us, grow with us",
+    text: "Join the team behind Second Beginning — paid roles, internships and volunteering opportunities in Nagpur.",
+    image: "/images/core-committee-award.jpg",
+    emptyTitle: "No openings right now",
+    emptyText: "We post new roles and volunteering opportunities here. Send us your details on WhatsApp and we’ll reach out when something fits.",
+  },
 };
 
 export const DEFAULT_THEME: Theme = { primary: "#3c1854", secondary: "#184830", highlight: "#c0a8e4", background: "#fbf8f3" };
@@ -412,6 +420,7 @@ export const NAV = [
   { href: "/events", label: "Events" },
   { href: "/gallery", label: "Gallery" },
   { href: "/news", label: "News" },
+  { href: "/careers", label: "Careers" },
   { href: "/contact", label: "Contact" },
 ];
 

@@ -8,7 +8,7 @@ import { env } from "../env";
 import { invalidate, CACHE_KEYS } from "../lib/cache";
 import { ADMIN_COOKIE, requireAdmin, signAdmin, type AdminClaims } from "../middleware/auth";
 import { ah, CONFIG_KEYS, parseJson, slugify, SETTING_KEYS } from "../lib/util";
-import { waLink } from "../lib/whatsapp";
+import { waLink, waTemplates } from "../lib/whatsapp";
 
 export const adminRouter = Router();
 
@@ -132,7 +132,7 @@ adminRouter.get(
     res.json({
       items: items.map((e) => ({
         ...e,
-        whatsappUrl: waLink(e.phone, `Namaste ${e.name.split(" ")[0]} ji! This is Second Beginning Welfare Foundation. Thank you for reaching out (ref ${e.refCode}). `),
+        whatsappUrl: waLink(e.phone, waTemplates.reply(e.name, e.refCode)),
       })),
       total,
       pageSize,
@@ -508,5 +508,61 @@ adminRouter.post(
     if (!u || !(await bcrypt.compare(d.current, u.passwordHash))) return res.status(400).json({ error: "Current password is wrong" });
     await prisma.adminUser.update({ where: { id: u.id }, data: { passwordHash: await bcrypt.hash(d.next, 12) } });
     res.json({ ok: true });
+  }),
+);
+
+/* ---------- Careers: vacancies & applications ---------- */
+const jobSchema = z.object({
+  title: z.string().trim().min(2).max(120),
+  type: z.string().trim().min(2).max(40).default("Full-time"),
+  location: z.string().trim().min(2).max(120).default("Nagpur"),
+  description: z.string().trim().min(5).max(4000),
+  requirements: z.string().trim().max(4000).default(""),
+  lastDate: z.string().nullable().optional().or(z.literal("").transform(() => null)),
+  isOpen: z.boolean().default(true),
+});
+const toDate = (v: string | null | undefined) => (v === undefined ? undefined : v ? new Date(v) : null);
+
+adminRouter.get(
+  "/jobs",
+  ah(async (_req, res) => {
+    const jobs = await prisma.job.findMany({ orderBy: { createdAt: "desc" }, include: { _count: { select: { applications: true } } } });
+    res.json(jobs.map(({ _count, ...j }) => ({ ...j, applicationCount: _count.applications })));
+  }),
+);
+adminRouter.post(
+  "/jobs",
+  ah(async (req, res) => {
+    const d = jobSchema.parse(req.body);
+    res.status(201).json(await prisma.job.create({ data: { ...d, lastDate: toDate(d.lastDate) } }));
+  }),
+);
+adminRouter.patch(
+  "/jobs/:id",
+  ah(async (req, res) => {
+    const d = jobSchema.partial().parse(req.body);
+    res.json(await prisma.job.update({ where: { id: String(req.params.id) }, data: { ...d, lastDate: toDate(d.lastDate) } }));
+  }),
+);
+adminRouter.delete(
+  "/jobs/:id",
+  ah(async (req, res) => {
+    await prisma.job.delete({ where: { id: String(req.params.id) } });
+    res.json({ ok: true });
+  }),
+);
+adminRouter.get(
+  "/applications",
+  ah(async (req, res) => {
+    const jobId = typeof req.query.jobId === "string" ? req.query.jobId : undefined;
+    const apps = await prisma.jobApplication.findMany({ where: { jobId }, orderBy: { createdAt: "desc" }, include: { job: { select: { title: true } } } });
+    res.json(apps.map((a) => ({ ...a, jobTitle: a.job.title, whatsappUrl: waLink(a.phone, waTemplates.reply(a.name, a.refCode)) })));
+  }),
+);
+adminRouter.patch(
+  "/applications/:id",
+  ah(async (req, res) => {
+    const { status } = z.object({ status: z.enum(["NEW", "SHORTLISTED", "CONTACTED", "SELECTED", "REJECTED"]) }).parse(req.body);
+    res.json(await prisma.jobApplication.update({ where: { id: String(req.params.id) }, data: { status } }));
   }),
 );

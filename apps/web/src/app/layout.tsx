@@ -3,6 +3,7 @@ import "@fontsource-variable/fraunces";
 import "@fontsource-variable/mulish";
 import "./globals.css";
 import { Toaster } from "sonner";
+import { PwaRegister } from "@/components/pwa/pwa-register";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
@@ -19,6 +20,10 @@ export const metadata: Metadata = {
     locale: "en_IN",
     type: "website",
   },
+  applicationName: "Second Beginning",
+  appleWebApp: { capable: true, title: "Second Beginning", statusBarStyle: "default" },
+  icons: { apple: "/app-icons/apple-touch-icon.png" },
+  formatDetection: { telephone: true },
 };
 
 // Client-review preview stays out of search engines until launch is approved (set NEXT_PUBLIC_ALLOW_INDEXING=true).
@@ -32,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {children}
         <Toaster position="top-center" richColors />
+        <PwaRegister />
       </body>
     </html>
   );

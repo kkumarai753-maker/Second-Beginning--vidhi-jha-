@@ -6,6 +6,7 @@ import { Reveal, RevealItem, Stagger } from "./motion";
 import { SectionHeading } from "./section-heading";
 import { iconFor, type IconItem, type SiteContent } from "@/lib/content";
 import { waUrl } from "@/lib/utils";
+import { QUICK_MESSAGES } from "@/lib/wa-messages";
 import type { TeamMember, Testimonial } from "@/lib/api";
 
 export function ActivitiesGrid({ items, detailed = false }: { items: IconItem[]; detailed?: boolean }) {
@@ -188,7 +189,7 @@ export function CtaBand({ whatsappNumber, cta }: { whatsappNumber: string; cta: 
               </Link>
             </Button>
             <Button asChild size="lg" variant="whatsapp">
-              <a href={waUrl(whatsappNumber, "Namaste! I'm ready to join Second Beginning.")} target="_blank" rel="noopener">
+              <a href={waUrl(whatsappNumber, QUICK_MESSAGES.join)} target="_blank" rel="noopener">
                 <MessageCircle /> WhatsApp
               </a>
             </Button>
@@ -203,7 +204,7 @@ export function PageHero({ eyebrow, title, text, image }: { eyebrow: string; tit
   return (
     <section className="relative overflow-hidden bg-lavender-50">
       <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-lavender-200/70 blur-3xl" />
-      <div className="container-page relative grid items-center gap-10 py-16 md:py-20 lg:grid-cols-[1.2fr_1fr]">
+      <div className="container-page relative grid items-center gap-10 pt-32 pb-16 md:pb-20 lg:grid-cols-[1.2fr_1fr] lg:pt-36">
         <Reveal className="flex flex-col gap-5">
           <p className="eyebrow text-forest-800">{eyebrow}</p>
           <h1 className="text-5xl leading-[1.06] font-semibold text-primary sm:text-6xl">{title}</h1>

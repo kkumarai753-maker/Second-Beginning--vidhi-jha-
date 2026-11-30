@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CalendarDays, ExternalLink, FileText, ImageIcon, Images, LayoutDashboard, LayoutList, LogOut, Menu, MessageSquareQuote, Palette, Settings, ShieldCheck, Users } from "lucide-react";
+import { Briefcase, CalendarDays, ExternalLink, FileText, ImageIcon, Images, LayoutDashboard, LayoutList, LogOut, Menu, MessageSquareQuote, Palette, Settings, ShieldCheck, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { adminApi } from "@/lib/admin-api";
@@ -17,6 +17,7 @@ const NAV_GROUPS = [
     items: [
       { href: "/admin/enquiries", label: "Members & Enquiries", icon: Users },
       { href: "/admin/team", label: "Team & Stories", icon: MessageSquareQuote },
+      { href: "/admin/careers", label: "Careers & applicants", icon: Briefcase },
     ],
   },
   {

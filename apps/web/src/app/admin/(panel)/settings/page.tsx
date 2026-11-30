@@ -10,7 +10,7 @@ import { adminApi } from "@/lib/admin-api";
 
 type S = Record<string, string>;
 
-const GROUPS: { title: string; text: string; fields: { key: string; label: string; hint?: string; long?: boolean }[] }[] = [
+const GROUPS: { title: string; text: string; fields: { key: string; label: string; hint?: string; long?: boolean; icon?: string }[] }[] = [
   {
     title: "WhatsApp & contact",
     text: "Used by every WhatsApp button on the website.",
@@ -31,12 +31,19 @@ const GROUPS: { title: string; text: string; fields: { key: string; label: strin
     ],
   },
   {
-    title: "Social media",
-    text: "Full links, e.g. https://instagram.com/…",
+    title: "Social media icons (website footer & menu)",
+    text: "Paste a full link and its icon goes live on the website. Leave a box empty to hide that icon.",
     fields: [
-      { key: "instagram", label: "Instagram" },
-      { key: "facebook", label: "Facebook" },
-      { key: "youtube", label: "YouTube" },
+      { key: "facebook", label: "Facebook page link", icon: "/social/facebook.png", hint: "e.g. https://www.facebook.com/yourpage" },
+      { key: "instagram", label: "Instagram link", icon: "/social/instagram.png", hint: "e.g. https://www.instagram.com/second_beginning_50plus/" },
+      { key: "youtube", label: "YouTube channel link", icon: "/social/youtube.png", hint: "e.g. https://www.youtube.com/@yourchannel" },
+      {
+        key: "whatsappCommunity",
+        label: "WhatsApp group / channel invite link (optional)",
+        icon: "/social/whatsapp.png",
+        hint: "e.g. https://chat.whatsapp.com/… — if empty, the WhatsApp icon opens a chat with your WhatsApp number",
+      },
+      { key: "email", label: "Gmail / email address", icon: "/social/gmail.png", hint: "The Gmail icon opens a new email to this address (same as the contact email)" },
     ],
   },
   {
@@ -92,11 +99,22 @@ export default function SettingsPage() {
             <div className="flex flex-col gap-4">
               {g.fields.map((f) => (
                 <div key={f.key} className="flex flex-col gap-1.5">
-                  <Label htmlFor={f.key}>{f.label}</Label>
+                  <Label htmlFor={(f.icon ? "social-" : "") + f.key} className="flex items-center gap-2">
+                    {f.icon && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={f.icon} alt="" width={28} height={28} className="size-7 rounded-full bg-white ring-1 ring-black/10" />
+                    )}
+                    {f.label}
+                    {f.icon && (
+                      <span className={values[f.key] ? "rounded-full bg-forest-100 px-2 py-0.5 text-xs font-bold text-forest-800" : "rounded-full bg-muted px-2 py-0.5 text-xs font-bold text-muted-foreground"}>
+                        {values[f.key] ? "Live" : "Hidden"}
+                      </span>
+                    )}
+                  </Label>
                   {f.long ? (
                     <Textarea id={f.key} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} />
                   ) : (
-                    <Input id={f.key} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} />
+                    <Input id={(f.icon ? "social-" : "") + f.key} type={f.icon ? (f.key === "email" ? "email" : "url") : "text"} value={values[f.key] ?? ""} onChange={(e) => setValues({ ...values, [f.key]: e.target.value })} />
                   )}
                   {f.hint && <p className="text-sm text-muted-foreground">{f.hint}</p>}
                 </div>

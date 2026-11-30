@@ -7,6 +7,7 @@ import { ArrowRight, MessageCircle, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { SiteContent } from "@/lib/content";
 import { waUrl } from "@/lib/utils";
+import { QUICK_MESSAGES } from "@/lib/wa-messages";
 
 
 /** Full-bleed hero with a muted loop of real event footage. */
@@ -59,7 +60,7 @@ export function HeroVideo({ whatsappNumber, hero, brand }: { whatsappNumber: str
       <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-plum-950/95 via-plum-900/80 to-plum-900/30" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-plum-950/70 to-transparent" />
 
-      <div className="container-page flex min-h-[calc(100svh-8rem)] flex-col justify-center gap-7 py-16 text-white sm:py-24 lg:min-h-[44rem]">
+      <div className="container-page flex min-h-[100svh] flex-col justify-center gap-7 pt-32 pb-16 text-white sm:pt-36 sm:pb-24 lg:min-h-[48rem]">
         <motion.p
           initial={reduce ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
@@ -109,7 +110,7 @@ export function HeroVideo({ whatsappNumber, hero, brand }: { whatsappNumber: str
             </Link>
           </Button>
           <Button asChild size="lg" variant="whatsapp">
-            <a href={waUrl(whatsappNumber, "Namaste! I'd like to join Second Beginning. Please share the details.")} target="_blank" rel="noopener">
+            <a href={waUrl(whatsappNumber, QUICK_MESSAGES.join)} target="_blank" rel="noopener">
               <MessageCircle /> {hero.whatsappLabel}
             </a>
           </Button>

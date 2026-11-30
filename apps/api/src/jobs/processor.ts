@@ -1,6 +1,6 @@
 import { prisma } from "../lib/prisma";
 import { env } from "../env";
-import { sendTemplate, sendText } from "../lib/whatsapp";
+import { sendTemplate, sendText, waTemplates } from "../lib/whatsapp";
 
 export type JobData =
   | { kind: "member-welcome"; enquiryId: string }
@@ -24,11 +24,10 @@ export async function processJob(data: JobData): Promise<void> {
         await log("admin-alert", "-", "SKIPPED", "ADMIN_WHATSAPP_NUMBER not set");
         return;
       }
-      const text =
-        `New ${e.type === "MEMBERSHIP" ? "membership request" : "message"} (${e.refCode})\n` +
-        `${e.name} · ${e.phone}${e.area ? ` · ${e.area}` : ""}\n` +
-        (e.interests.length ? `Interests: ${e.interests.join(", ")}\n` : "") +
-        (e.message ? `“${e.message}”` : "");
+      const text = (e.type === "MEMBERSHIP" ? waTemplates.membership(e) : waTemplates.contact(e)).replace(
+        "_Sent from the Second Beginning website_",
+        `_Source: ${e.source.toLowerCase()} · reply from Admin → Members & Enquiries_`,
+      );
       const r = await sendText(env.ADMIN_WHATSAPP_NUMBER, text);
       await log("admin-alert", env.ADMIN_WHATSAPP_NUMBER, r.status, r.detail);
       return;

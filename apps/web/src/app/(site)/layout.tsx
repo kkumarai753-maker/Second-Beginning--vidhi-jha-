@@ -15,7 +15,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteHeader settings={settings} brand={content.brand} />
       <main id="main">{children}</main>
       <SiteFooter settings={settings} content={content} />
-      <WhatsAppFab number={settings.whatsappNumber} />
+      <WhatsAppFab number={settings.whatsappNumber} phone={settings.phone} />
     </>
   );
 }

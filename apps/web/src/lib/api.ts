@@ -15,9 +15,21 @@ export type Settings = Record<
   | "cin"
   | "darpan"
   | "directorMessage"
-  | "mapEmbedUrl",
+  | "mapEmbedUrl"
+  | "whatsappCommunity",
   string
 >;
+
+export type Job = {
+  id: string;
+  title: string;
+  type: string;
+  location: string;
+  description: string;
+  requirements: string;
+  lastDate: string | null;
+  createdAt: string;
+};
 
 export type EventItem = {
   id: string;
@@ -66,6 +78,7 @@ const FALLBACK_RAW: RawSiteData = {
     darpan: "MH/2026/1186341",
     directorMessage: "",
     mapEmbedUrl: "",
+    whatsappCommunity: "",
   },
   team: [
     { id: "1", name: "Vidhi Jha", role: "Founder & Director", bio: null, photoUrl: "/images/vidhi-jha.jpg" },
@@ -109,5 +122,16 @@ export async function getSite(): Promise<SiteData> {
     return finalize(data);
   } catch {
     return FALLBACK;
+  }
+}
+
+export async function getCareers(): Promise<Job[]> {
+  if (!API_URL) return [];
+  try {
+    const res = await fetch(`${API_URL}/api/careers`, { next: { revalidate: 60, tags: ["site"] } });
+    if (!res.ok) return [];
+    return (await res.json()) as Job[];
+  } catch {
+    return [];
   }
 }

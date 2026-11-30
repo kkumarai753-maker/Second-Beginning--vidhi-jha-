@@ -5,6 +5,7 @@ import { JoinForm } from "@/components/site/join-form";
 import { Button } from "@/components/ui/button";
 import { getSite } from "@/lib/api";
 import { waUrl } from "@/lib/utils";
+import { QUICK_MESSAGES } from "@/lib/wa-messages";
 
 export const metadata: Metadata = { title: "Become a Member" };
 export const revalidate = 60;
@@ -15,7 +16,7 @@ export default async function JoinPage() {
   return (
     <section className="relative overflow-hidden bg-lavender-50">
       <div aria-hidden className="pointer-events-none absolute -top-40 -left-40 size-[34rem] rounded-full bg-lavender-200/70 blur-3xl" />
-      <div className="container-page relative grid gap-12 py-16 lg:grid-cols-[0.9fr_1.1fr] lg:py-24">
+      <div className="container-page relative grid gap-12 pt-32 pb-16 lg:grid-cols-[0.9fr_1.1fr] lg:pt-36 lg:pb-24">
         <div className="flex flex-col gap-6">
           <p className="eyebrow text-forest-800">Become a member</p>
           <h1 className="text-5xl leading-[1.06] font-semibold text-primary sm:text-6xl">{join.title}</h1>
@@ -33,7 +34,7 @@ export default async function JoinPage() {
           <div className="mt-2 flex flex-col gap-3 rounded-3xl bg-white p-6">
             <p className="font-bold">Prefer to talk first?</p>
             <Button asChild variant="whatsapp" className="w-fit">
-              <a href={waUrl(settings.whatsappNumber, "Namaste! I'd like to become a member of Second Beginning.")} target="_blank" rel="noopener">
+              <a href={waUrl(settings.whatsappNumber, QUICK_MESSAGES.join)} target="_blank" rel="noopener">
                 <MessageCircle /> Join via WhatsApp
               </a>
             </Button>

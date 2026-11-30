@@ -2,18 +2,20 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { MessageCircle, X, Send } from "lucide-react";
+import { MessageCircle, Phone, X, Send } from "lucide-react";
 import { waUrl } from "@/lib/utils";
+import { QUICK_MESSAGES } from "@/lib/wa-messages";
 
 const QUICK = [
-  { label: "I want to become a member", text: "Namaste! I'd like to become a member of Second Beginning. Please share the details." },
-  { label: "Tell me about upcoming events", text: "Namaste! Please tell me about the upcoming events of Second Beginning." },
-  { label: "Membership fee & timings", text: "Namaste! What is the membership fee and when do you meet?" },
-  { label: "I have a different question", text: "Namaste! I have a question about Second Beginning." },
+  { label: "I want to become a member", text: QUICK_MESSAGES.join },
+  { label: "Tell me about upcoming events", text: QUICK_MESSAGES.events },
+  { label: "Membership fee & timings", text: QUICK_MESSAGES.fee },
+  { label: "Careers / volunteering", text: QUICK_MESSAGES.careers },
+  { label: "I have a different question", text: QUICK_MESSAGES.general },
 ];
 
 /** Floating WhatsApp helper with ready-made messages — one tap opens WhatsApp. */
-export function WhatsAppFab({ number }: { number: string }) {
+export function WhatsAppFab({ number, phone }: { number: string; phone?: string }) {
   const [open, setOpen] = React.useState(false);
   const [nudge, setNudge] = React.useState(false);
 
@@ -65,6 +67,20 @@ export function WhatsAppFab({ number }: { number: string }) {
         )}
       </AnimatePresence>
 
+      {phone && !open && (
+        <motion.a
+          href={`tel:${phone.replace(/[^\d+]/g, "")}`}
+          aria-label={`Call us at ${phone}`}
+          title={`Call ${phone}`}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          whileHover={{ scale: 1.06 }}
+          whileTap={{ scale: 0.95 }}
+          className="mr-1.5 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_30px_-8px_rgba(60,24,84,0.7)] ring-2 ring-white"
+        >
+          <Phone className="size-6" aria-hidden />
+        </motion.a>
+      )}
       <div className="flex items-center gap-3">
         <AnimatePresence>
           {nudge && !open && (

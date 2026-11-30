@@ -7,6 +7,17 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return API_URL ? [{ source: "/api/:path*", destination: `${API_URL}/api/:path*` }] : [];
   },
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Content-Type", value: "application/javascript; charset=utf-8" },
+        ],
+      },
+    ];
+  },
   images: { formats: ["image/avif", "image/webp"] },
   poweredByHeader: false,
 };

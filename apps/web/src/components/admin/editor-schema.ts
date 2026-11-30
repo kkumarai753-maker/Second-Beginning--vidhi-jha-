@@ -280,6 +280,19 @@ export const EDITOR_SECTIONS: Section[] = [
     fields: [eyebrow, title, { key: "pageText", label: "Events page intro", type: "textarea" }, { key: "pageImage", label: "Events page photo", type: "image" }],
   },
   {
+    key: "careers",
+    label: "Careers page",
+    page: "Careers page",
+    description: "Heading and photo of the Careers page. Add or close vacancies in the Careers menu.",
+    fields: [
+      title,
+      { key: "text", label: "Intro text", type: "textarea" },
+      { key: "image", label: "Page photo", type: "image" },
+      { key: "emptyTitle", label: "Heading when there are no vacancies", type: "text" },
+      { key: "emptyText", label: "Text when there are no vacancies", type: "textarea" },
+    ],
+  },
+  {
     key: "gallerySection",
     label: "Gallery heading",
     page: "Home & Gallery",

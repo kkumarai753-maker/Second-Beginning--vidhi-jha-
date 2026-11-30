@@ -5,6 +5,7 @@ import { CheckCircle2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/form-controls";
 import { submitWithWhatsAppFallback } from "@/lib/submit";
+import { waMessage } from "@/lib/wa-messages";
 
 export function ContactForm({ whatsappNumber }: { whatsappNumber: string }) {
   const [state, setState] = React.useState<"idle" | "sending" | "done">("idle");
@@ -28,7 +29,12 @@ export function ContactForm({ whatsappNumber }: { whatsappNumber: string }) {
     };
     const r = await submitWithWhatsAppFallback("/api/enquiries", body, {
       number: whatsappNumber,
-      text: `Namaste! I'm ${body.name} (${body.phone}).${body.message ? " " + body.message : ""}`,
+      text: waMessage("💬 New enquiry", [
+        ["Name", body.name],
+        ["Mobile", body.phone],
+        ["Email", body.email],
+        ["Message", body.message],
+      ]),
     });
     if (r.kind === "invalid") {
       setErrors(r.issues ?? {});
