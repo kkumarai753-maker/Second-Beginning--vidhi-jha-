@@ -29,6 +29,23 @@ export function createApp() {
     res.json({ ok: db === "ok", db, redis: cache });
   });
 
+  // Friendly status page when someone opens the API link in a browser
+  app.get(["/", "/api"], async (_req, res) => {
+    const db = await prisma.$queryRaw`SELECT 1`.then(() => true).catch(() => false);
+    const [members, enquiries, events] = db
+      ? await Promise.all([prisma.enquiry.count({ where: { status: "MEMBER" } }), prisma.enquiry.count(), prisma.event.count()])
+      : [0, 0, 0];
+    const row = (k: string, v: string, ok = true) =>
+      `<tr><td>${k}</td><td style="font-weight:700;color:${ok ? "#184830" : "#b42318"}">${v}</td></tr>`;
+    res.type("html").send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Second Beginning API</title><style>body{font-family:system-ui,sans-serif;background:#f8f4fc;color:#241b2e;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}
+main{background:#fff;border-radius:20px;padding:32px;max-width:460px;width:100%;box-shadow:0 20px 40px -24px rgba(60,24,84,.45)}h1{color:#3c1854;margin:0 0 4px}p{color:#5f566b;margin:0 0 20px}
+table{width:100%;border-collapse:collapse}td{padding:10px 0;border-top:1px solid #e6ddef}</style></head><body><main>
+<h1>Second Beginning API</h1><p>Backend for the Second Beginning website and admin panel.</p><table>
+${row("Server", "Running ✓")}${row("Database", db ? "Connected ✓" : "Not connected ✗", db)}${row("Redis cache", redis ? "Connected" : "Not set (optional)")}
+${row("Enquiries saved", String(enquiries))}${row("Members", String(members))}${row("Events", String(events))}</table></main></body></html>`);
+  });
+
   app.use("/api", publicRouter);
   app.use("/api/admin", adminRouter);
   app.use("/api/whatsapp", whatsappRouter);
