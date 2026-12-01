@@ -1,8 +1,8 @@
 /* Second Beginning — service worker: makes the site installable and keeps it usable on a weak connection. */
-const VERSION = "sb-v1";
+const VERSION = "sb-v2";
 const STATIC = `${VERSION}-static`;
 const PAGES = `${VERSION}-pages`;
-const PRECACHE = ["/", "/offline.html", "/images/logo-mark.png", "/app-icons/icon-192.png"];
+const PRECACHE = ["/", "/offline.html", "/brand/sb-mark.svg", "/app-icons/icon-192.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(PAGES).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -40,7 +40,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   // Build files, photos, icons and fonts: serve from cache, update in the background.
-  if (/^\/(_next\/static|images|press|social|app-icons)\//.test(url.pathname) || /\.(woff2?|png|jpe?g|webp|svg|ico)$/.test(url.pathname)) {
+  if (/^\/(_next\/static|images|press|social|app-icons|brand)\//.test(url.pathname) || /\.(woff2?|png|jpe?g|webp|svg|ico)$/.test(url.pathname)) {
     event.respondWith(
       caches.open(STATIC).then((cache) =>
         cache.match(req).then((hit) => {

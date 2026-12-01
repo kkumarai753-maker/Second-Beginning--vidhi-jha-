@@ -183,7 +183,7 @@ function StoriesEditor() {
           <Textarea id="s-quote" name="quote" required />
         </div>
         <label className="flex items-center gap-3 font-bold">
-          <input type="checkbox" name="isPublished" className="size-5 accent-[#3c1854]" /> Publish now
+          <input type="checkbox" name="isPublished" className="size-5 accent-primary" /> Publish now
         </label>
         <div>
           <Button type="submit" size="sm" variant="secondary">

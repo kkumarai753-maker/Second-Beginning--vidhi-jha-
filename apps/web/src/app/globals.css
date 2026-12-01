@@ -1,32 +1,32 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* Second Beginning brand — colours sampled from the butterfly-woman logo */
+/* Second Beginning brand — navy + bronze from the SB logo */
 :root {
   /* Brand colours — overridden from Admin → Branding & colours */
-  --brand-primary: #3c1854;
-  --brand-secondary: #184830;
-  --brand-highlight: #c0a8e4;
+  --brand-primary: #0c1c38;
+  --brand-secondary: #a45a16;
+  --brand-highlight: #e0a64e;
   --brand-bg: #fbf8f3;
 
   --radius: 1rem;
   --background: var(--brand-bg);
-  --foreground: #241b2e;
+  --foreground: #16203a;
   --card: #ffffff;
-  --card-foreground: #241b2e;
+  --card-foreground: #16203a;
   --popover: #ffffff;
-  --popover-foreground: #241b2e;
+  --popover-foreground: #16203a;
   --primary: var(--brand-primary);
   --primary-foreground: #ffffff;
   --secondary: color-mix(in oklab, var(--brand-highlight) 26%, white);
   --secondary-foreground: var(--brand-primary);
   --muted: color-mix(in oklab, var(--brand-highlight) 12%, white);
-  --muted-foreground: #5f566b;
+  --muted-foreground: #535c6e;
   --accent: var(--brand-secondary);
   --accent-foreground: #ffffff;
   --destructive: #b42318;
   --border: color-mix(in oklab, var(--brand-highlight) 30%, white);
-  --input: color-mix(in oklab, var(--brand-highlight) 45%, #9a92a3);
+  --input: color-mix(in oklab, var(--brand-highlight) 45%, #9aa1ad);
   --ring: color-mix(in oklab, var(--brand-primary) 55%, white);
 }
 

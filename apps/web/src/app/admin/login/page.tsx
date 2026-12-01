@@ -33,7 +33,7 @@ function LoginForm() {
   return (
     <form onSubmit={onSubmit} className="flex w-full max-w-sm flex-col gap-5 rounded-3xl bg-white p-8 shadow-xl">
       <div className="flex flex-col items-center gap-2 text-center">
-        <Image src="/images/logo-mark.png" alt="" width={64} height={70} />
+        <Image src="/brand/sb-mark.svg" alt="" width={84} height={65} unoptimized />
         <h1 className="text-3xl font-semibold text-primary">Admin sign in</h1>
         <p className="text-sm text-muted-foreground">Second Beginning Welfare Foundation</p>
       </div>

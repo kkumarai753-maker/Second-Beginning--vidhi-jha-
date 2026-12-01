@@ -17,7 +17,7 @@ export function ActivitiesGrid({ items, detailed = false }: { items: IconItem[];
         return (
         <RevealItem
           key={`${title}-${i}`}
-          className="group flex flex-col gap-3 rounded-2xl border bg-white p-5 transition hover:-translate-y-1 hover:border-lavender-300 hover:shadow-[0_18px_30px_-20px_rgba(60,24,84,0.45)]"
+          className="group flex flex-col gap-3 rounded-2xl border bg-white p-5 transition hover:-translate-y-1 hover:border-lavender-300 hover:shadow-[0_18px_30px_-20px_rgba(12,28,56,0.45)]"
         >
           <span className="grid size-12 place-items-center rounded-full bg-forest-800 text-white transition group-hover:bg-primary">
             <Icon className="size-6" aria-hidden />
@@ -34,7 +34,7 @@ export function ActivitiesGrid({ items, detailed = false }: { items: IconItem[];
 export function WhyJoin({ section }: { section: SiteContent["whyJoin"] }) {
   return (
     <section className="relative overflow-hidden bg-primary py-24 text-white">
-      <Image src="/images/logo-mark.png" alt="" width={520} height={566} aria-hidden className="pointer-events-none absolute -right-24 -bottom-24 opacity-[0.07]" />
+      <Image src="/brand/sb-mark-white.svg" alt="" width={560} height={435} unoptimized aria-hidden className="pointer-events-none absolute -right-20 -bottom-20 opacity-[0.08]" />
       <div className="container-page relative flex flex-col gap-14">
         <SectionHeading tone="dark" eyebrow={section.eyebrow} title={section.title} />
         <Stagger className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">

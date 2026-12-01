@@ -178,7 +178,7 @@ export default function EventsAdminPage() {
               <EventPhoto initial={current?.imageUrl ?? "/images/members-together.jpg"} />
             </div>
             <label className="flex items-center gap-3 rounded-xl border p-3 font-bold sm:col-span-2">
-              <input type="checkbox" name="isPublished" defaultChecked={current?.isPublished ?? true} className="size-5 accent-[#3c1854]" />
+              <input type="checkbox" name="isPublished" defaultChecked={current?.isPublished ?? true} className="size-5 accent-primary" />
               Show on website
             </label>
             <Button type="submit" size="lg" className="sm:col-span-2" disabled={saving}>

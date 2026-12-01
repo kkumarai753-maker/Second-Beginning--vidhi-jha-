@@ -36,7 +36,7 @@ function JobCard({ job, onApply }: { job: Job; onApply: () => void }) {
   const [open, setOpen] = React.useState(false);
   const reqs = lines(job.requirements);
   return (
-    <article className="flex flex-col gap-4 rounded-3xl border bg-white p-6 shadow-[0_10px_40px_-24px_rgba(60,24,84,0.35)] sm:p-8">
+    <article className="flex flex-col gap-4 rounded-3xl border bg-white p-6 shadow-[0_10px_40px_-24px_rgba(12,28,56,0.35)] sm:p-8">
       <div className="flex flex-wrap items-center gap-2">
         <Badge>{job.type}</Badge>
         <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">

@@ -76,7 +76,7 @@ export function WhatsAppFab({ number, phone }: { number: string; phone?: string 
           animate={{ opacity: 1, y: 0 }}
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.95 }}
-          className="mr-1.5 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_30px_-8px_rgba(60,24,84,0.7)] ring-2 ring-white"
+          className="mr-1.5 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_30px_-8px_rgba(12,28,56,0.7)] ring-2 ring-white"
         >
           <Phone className="size-6" aria-hidden />
         </motion.a>

@@ -96,7 +96,7 @@ export function SiteHeader({ settings, brand }: { settings: Settings; brand: Sit
       className={cn(
         "fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow,backdrop-filter] duration-300",
         scrolled
-          ? "bg-white/85 shadow-[0_8px_30px_-14px_rgba(60,24,84,0.35)] backdrop-blur-md supports-[backdrop-filter]:bg-white/75"
+          ? "bg-white/85 shadow-[0_8px_30px_-14px_rgba(12,28,56,0.35)] backdrop-blur-md supports-[backdrop-filter]:bg-white/75"
           : light
             ? "bg-gradient-to-b from-plum-950/55 to-transparent"
             : "bg-transparent",
@@ -119,7 +119,7 @@ export function SiteHeader({ settings, brand }: { settings: Settings; brand: Sit
               <span className="hidden lg:inline">{settings.phone}</span>
             </a>
           )}
-          <Button asChild className="hidden md:inline-flex">
+          <Button asChild className={cn("hidden md:inline-flex", light && "bg-accent text-accent-foreground shadow-[0_8px_24px_-10px_rgba(0,0,0,0.5)] hover:bg-accent/90")}>
             <Link href="/join">Become a Member</Link>
           </Button>
 

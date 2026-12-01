@@ -103,7 +103,7 @@ function RsvpDialog({ event, whatsappNumber }: { event: EventItem; whatsappNumbe
 export function EventCard({ event, whatsappNumber }: { event: EventItem; whatsappNumber: string }) {
   const date = formatEventDate(event.startsAt);
   return (
-    <article className="group flex flex-col overflow-hidden rounded-3xl border bg-white transition hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(60,24,84,0.45)]">
+    <article className="group flex flex-col overflow-hidden rounded-3xl border bg-white transition hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(12,28,56,0.45)]">
       <div className="relative aspect-[16/10] overflow-hidden bg-lavender-100">
         {event.imageUrl && (
           <Image src={event.imageUrl} alt="" fill sizes="(min-width: 1024px) 380px, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />

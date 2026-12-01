@@ -12,10 +12,10 @@ export function SiteFooter({ settings, content }: { settings: Settings; content:
   const { brand } = content;
 
   return (
-    <footer className="bg-plum-950 text-lavender-100">
+    <footer className="bg-plum-800 text-lavender-100">
       <div className="container-page grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
         <div className="flex flex-col gap-5">
-          <Logo brand={brand} tone="light" />
+          <Logo brand={brand} tone="light" variant="stacked" />
           <p className="max-w-sm text-lavender-100/85">{brand.about}</p>
           <p className="font-serif text-xl text-white italic">“{brand.hinglish}”</p>
           <div className="flex flex-col gap-3 pt-1">

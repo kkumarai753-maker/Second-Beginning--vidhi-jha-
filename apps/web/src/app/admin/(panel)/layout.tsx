@@ -89,7 +89,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="flex h-full flex-col gap-8">
       <Link href="/admin" className="flex items-center gap-3">
         <span className="grid size-12 place-items-center rounded-full bg-white">
-          <Image src="/images/logo-mark.png" alt="" width={36} height={40} />
+          <Image src="/brand/sb-mark.svg" alt="" width={46} height={36} unoptimized />
         </span>
         <span className="leading-tight">
           <span className="block font-serif text-lg font-semibold text-white">Second Beginning</span>
@@ -110,7 +110,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   );
 
   return (
-    <div className="min-h-dvh bg-[#f6f3f9] lg:grid lg:grid-cols-[17rem_1fr]">
+    <div className="min-h-dvh bg-[#f5f4f1] lg:grid lg:grid-cols-[17rem_1fr]">
       <aside className="sticky top-0 hidden h-dvh overflow-y-auto bg-plum-900 p-5 lg:block">{sidebar}</aside>
       <div className="flex min-w-0 flex-col">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b bg-white/90 px-4 backdrop-blur lg:hidden">

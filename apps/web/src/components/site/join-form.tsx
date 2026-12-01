@@ -103,10 +103,10 @@ export function JoinForm({ fee, interests, ageGroups, whatsappNumber }: { fee: s
       <motion.div
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="flex flex-col items-center gap-5 rounded-3xl bg-white p-8 text-center shadow-[0_30px_60px_-30px_rgba(60,24,84,0.45)] sm:p-12"
+        className="flex flex-col items-center gap-5 rounded-3xl bg-white p-8 text-center shadow-[0_30px_60px_-30px_rgba(12,28,56,0.45)] sm:p-12"
       >
         <motion.div initial={{ y: 20, rotate: -8, opacity: 0 }} animate={{ y: [20, -8, 0], rotate: [-8, 6, 0], opacity: 1 }} transition={{ duration: 1.2 }}>
-          <Image src="/images/logo-mark.png" alt="" width={110} height={120} />
+          <Image src="/brand/sb-mark.svg" alt="" width={130} height={101} unoptimized />
         </motion.div>
         <h2 className="text-4xl font-semibold text-primary">Welcome to your second beginning, {form.name.split(" ")[0]}!</h2>
         <p className="max-w-md text-lg text-muted-foreground">
@@ -130,7 +130,7 @@ export function JoinForm({ fee, interests, ageGroups, whatsappNumber }: { fee: s
   }
 
   return (
-    <div className="rounded-3xl bg-white p-6 shadow-[0_30px_60px_-30px_rgba(60,24,84,0.45)] sm:p-10">
+    <div className="rounded-3xl bg-white p-6 shadow-[0_30px_60px_-30px_rgba(12,28,56,0.45)] sm:p-10">
       {/* progress */}
       <ol className="mb-8 grid grid-cols-3 gap-3" aria-label="Form progress">
         {STEPS.map((s, i) => (
@@ -267,7 +267,7 @@ export function JoinForm({ fee, interests, ageGroups, whatsappNumber }: { fee: s
                 <p className="rounded-2xl border border-forest-800/20 bg-forest-100 p-4 font-semibold text-forest-900">Membership fee: {fee}</p>
               )}
               <label className="flex cursor-pointer items-start gap-3 rounded-2xl border p-4">
-                <input type="checkbox" checked={form.whatsappOptIn} onChange={(e) => set("whatsappOptIn", e.target.checked)} className="mt-1 size-5 accent-[#3c1854]" />
+                <input type="checkbox" checked={form.whatsappOptIn} onChange={(e) => set("whatsappOptIn", e.target.checked)} className="mt-1 size-5 accent-primary" />
                 <span>
                   <span className="font-bold">Send me updates on WhatsApp</span>
                   <span className="block text-sm text-muted-foreground">Event invitations and reminders. You can stop anytime.</span>

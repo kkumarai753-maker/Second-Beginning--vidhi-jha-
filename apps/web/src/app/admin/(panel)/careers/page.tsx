@@ -319,7 +319,7 @@ export default function CareersAdminPage() {
               <Input id="j-last" name="lastDate" type="date" defaultValue={current?.lastDate ? new Date(new Date(current.lastDate).getTime() + 5.5 * 3600_000).toISOString().slice(0, 10) : ""} />
             </div>
             <label className="flex items-center gap-3 self-end rounded-xl border p-3 font-bold">
-              <input type="checkbox" name="isOpen" defaultChecked={current?.isOpen ?? true} className="size-5 accent-[#3c1854]" />
+              <input type="checkbox" name="isOpen" defaultChecked={current?.isOpen ?? true} className="size-5 accent-primary" />
               Show on website
             </label>
             <Button type="submit" size="lg" className="sm:col-span-2" disabled={saving}>

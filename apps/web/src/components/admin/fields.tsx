@@ -45,7 +45,7 @@ export function MediaPicker({ open, onClose, onPick }: { open: boolean; onClose:
       key={url}
       type="button"
       onClick={() => (onPick(url), onClose())}
-      className="group relative aspect-square overflow-hidden rounded-xl border bg-[repeating-conic-gradient(#f2eef6_0_25%,#fff_0_50%)] bg-[length:16px_16px] hover:ring-2 hover:ring-primary cursor-pointer"
+      className="group relative aspect-square overflow-hidden rounded-xl border bg-[repeating-conic-gradient(#efede8_0_25%,#fff_0_50%)] bg-[length:16px_16px] hover:ring-2 hover:ring-primary cursor-pointer"
       title={label ?? url}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -89,7 +89,7 @@ export function ImageField({ label, value, onChange, hint, aspect = "video" }: {
       <div className="flex flex-wrap items-center gap-3">
         <div
           className={cn(
-            "relative overflow-hidden rounded-xl border bg-[repeating-conic-gradient(#f2eef6_0_25%,#fff_0_50%)] bg-[length:16px_16px]",
+            "relative overflow-hidden rounded-xl border bg-[repeating-conic-gradient(#efede8_0_25%,#fff_0_50%)] bg-[length:16px_16px]",
             aspect === "square" ? "size-24" : "h-24 w-36",
           )}
         >

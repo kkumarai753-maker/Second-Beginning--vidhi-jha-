@@ -2,9 +2,9 @@
 
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const PLUM = "#54306c";
-const GRID = "#ebe5f1";
-const AXIS = "#6b6275";
+const PLUM = "var(--brand-primary)";
+const GRID = "#e8e9ee";
+const AXIS = "#5d6474";
 
 function TipBox({ active, payload, label, unit }: { active?: boolean; payload?: { value: number }[]; label?: string; unit: string }) {
   if (!active || !payload?.length) return null;
@@ -48,9 +48,9 @@ export function HBarChart({ data, unit, color = PLUM }: { data: { name: string; 
     <ResponsiveContainer width="100%" height={Math.max(120, data.length * 40)}>
       <BarChart data={data} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }} barCategoryGap={8}>
         <XAxis type="number" hide allowDecimals={false} domain={[0, "dataMax"]} />
-        <YAxis type="category" dataKey="name" width={170} tick={{ fill: "#241b2e", fontSize: 13 }} tickLine={false} axisLine={false} />
-        <Tooltip content={<TipBox unit={unit} />} cursor={{ fill: "#f4f0f8" }} />
-        <Bar dataKey="value" fill={color} radius={[0, 4, 4, 0]} maxBarSize={22} animationDuration={600} label={{ position: "right", fill: "#241b2e", fontSize: 12, fontWeight: 700 }} />
+        <YAxis type="category" dataKey="name" width={170} tick={{ fill: "#16203a", fontSize: 13 }} tickLine={false} axisLine={false} />
+        <Tooltip content={<TipBox unit={unit} />} cursor={{ fill: "#f1f2f5" }} />
+        <Bar dataKey="value" fill={color} radius={[0, 4, 4, 0]} maxBarSize={22} animationDuration={600} label={{ position: "right", fill: "#16203a", fontSize: 12, fontWeight: 700 }} />
       </BarChart>
     </ResponsiveContainer>
   );

@@ -103,7 +103,7 @@ export const DEFAULT_CONTENT: SiteContent = {
   brand: {
     name: "Second Beginning",
     subtitle: "Welfare Foundation",
-    logoUrl: "/images/logo-mark.png",
+    logoUrl: "/brand/sb-mark.svg",
     tagline: "Your best chapter begins here.",
     hinglish: "Let’s Enjoy, Jara Social Ho Jaye!",
     about: "Second Beginning is a vibrant community created for women aged 50+ to connect, learn, inspire, and celebrate life together.",
@@ -346,7 +346,8 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
 };
 
-export const DEFAULT_THEME: Theme = { primary: "#3c1854", secondary: "#184830", highlight: "#c0a8e4", background: "#fbf8f3" };
+// Navy + bronze, taken from the SB logo (bronze = dark end of the B gradient, highlight = its light gold end)
+export const DEFAULT_THEME: Theme = { primary: "#0c1c38", secondary: "#a45a16", highlight: "#e0a64e", background: "#fbf8f3" };
 
 export const HOME_SECTIONS: { key: string; label: string }[] = [
   { key: "stats", label: "Numbers strip" },

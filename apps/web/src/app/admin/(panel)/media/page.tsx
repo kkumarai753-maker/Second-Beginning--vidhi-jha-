@@ -60,7 +60,7 @@ export default function MediaPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {items?.map((m) => (
           <Card key={m.id} className="gap-2 p-3">
-            <div className="aspect-[4/3] overflow-hidden rounded-xl bg-[repeating-conic-gradient(#f2eef6_0_25%,#fff_0_50%)] bg-[length:16px_16px]">
+            <div className="aspect-[4/3] overflow-hidden rounded-xl bg-[repeating-conic-gradient(#efede8_0_25%,#fff_0_50%)] bg-[length:16px_16px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={m.url} alt={m.filename} className="size-full object-contain" loading="lazy" />
             </div>

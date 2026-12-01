@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 // Client-review preview stays out of search engines until launch is approved (set NEXT_PUBLIC_ALLOW_INDEXING=true).
 if (process.env.NEXT_PUBLIC_ALLOW_INDEXING !== "true") metadata.robots = { index: false, follow: false };
 
-export const viewport: Viewport = { themeColor: "#3c1854" };
+export const viewport: Viewport = { themeColor: "#0c1c38" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

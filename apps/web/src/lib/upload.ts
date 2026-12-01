@@ -51,6 +51,8 @@ export async function uploadImage(file: File, opts: { maxSize?: number } = {}): 
 
 /** Photos that ship with the website (real event photos and press clippings). */
 export const BUILTIN_IMAGES = [
+  "/brand/sb-mark.svg",
+  "/brand/sb-logo.svg",
   "/images/logo-mark.png",
   "/images/logo.png",
   "/images/core-committee-award.jpg",

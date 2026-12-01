@@ -92,7 +92,7 @@ export default function DashboardPage() {
           <CardTitle>Where enquiries come from</CardTitle>
           <HBarChart data={data.bySource.map((s) => ({ name: SOURCE_LABEL[s.name] ?? s.name, value: s.value }))} unit="enquiries" />
           <CardTitle className="pt-2">Pipeline</CardTitle>
-          <HBarChart data={data.byStatus.map((s) => ({ name: STATUS_LABEL[s.name] ?? s.name, value: s.value }))} unit="people" color="#184830" />
+          <HBarChart data={data.byStatus.map((s) => ({ name: STATUS_LABEL[s.name] ?? s.name, value: s.value }))} unit="people" color="var(--brand-secondary)" />
         </Card>
       </div>
 
@@ -103,7 +103,7 @@ export default function DashboardPage() {
         </Card>
         <Card>
           <CardTitle>Top areas in Nagpur</CardTitle>
-          <HBarChart data={data.byArea} unit="people" color="#184830" />
+          <HBarChart data={data.byArea} unit="people" color="var(--brand-secondary)" />
         </Card>
       </div>
 

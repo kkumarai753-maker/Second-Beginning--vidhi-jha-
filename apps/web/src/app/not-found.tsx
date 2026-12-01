@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <main className="grid min-h-dvh place-items-center bg-lavender-50 p-6 text-center">
       <div className="flex max-w-md flex-col items-center gap-5">
-        <Image src="/images/logo-mark.png" alt="" width={100} height={110} />
+        <Image src="/brand/sb-mark.svg" alt="" width={120} height={93} unoptimized />
         <h1 className="text-4xl font-semibold text-primary">This page has flown away</h1>
         <p className="text-muted-foreground">The page you’re looking for doesn’t exist. Let’s take you back home.</p>
         <Button asChild size="lg">

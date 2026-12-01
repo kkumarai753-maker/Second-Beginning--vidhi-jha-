@@ -16,7 +16,7 @@ export function FounderSpotlight({ founder: FOUNDER, message }: { founder: SiteC
       <div aria-hidden className="pointer-events-none absolute -top-24 -left-24 size-96 rounded-full bg-lavender-100 blur-3xl" />
       <div className="container-page relative grid items-center gap-12 lg:grid-cols-[minmax(0,26rem)_1fr]">
         <Reveal className="mx-auto w-full max-w-sm">
-          <div className="relative aspect-[4/4.6] overflow-hidden rounded-t-[12rem] rounded-b-3xl bg-lavender-100 shadow-[0_30px_60px_-30px_rgba(60,24,84,0.55)]">
+          <div className="relative aspect-[4/4.6] overflow-hidden rounded-t-[12rem] rounded-b-3xl bg-lavender-100 shadow-[0_30px_60px_-30px_rgba(12,28,56,0.55)]">
             <Image src={FOUNDER.photo} alt={`${FOUNDER.name}, ${FOUNDER.role}`} fill sizes="(min-width:1024px) 416px, 90vw" className="object-cover object-top" />
           </div>
           <div className="relative -mt-8 mx-6 rounded-2xl bg-primary px-5 py-4 text-center text-white shadow-xl">
@@ -79,7 +79,7 @@ export function JourneyTimeline({ items: all, limit }: { items: JourneyItem[]; l
             </div>
           </Reveal>
           <Reveal delay={0.1} className={cn(i % 2 ? "md:order-1" : "")}>
-            <div className={cn("relative aspect-[4/3] overflow-hidden rounded-3xl border bg-white shadow-[0_20px_40px_-28px_rgba(60,24,84,0.5)]")}>
+            <div className={cn("relative aspect-[4/3] overflow-hidden rounded-3xl border bg-white shadow-[0_20px_40px_-28px_rgba(12,28,56,0.5)]")}>
               <Image
                 src={j.image}
                 alt={j.imageAlt || j.title}
@@ -106,7 +106,7 @@ export function PressGrid({ items: all, limit }: { items: PressItem[]; limit?: n
             <button
               type="button"
               onClick={() => setOpen(p)}
-              className="group flex h-full w-full flex-col overflow-hidden rounded-3xl border bg-white text-left transition hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(60,24,84,0.45)] cursor-zoom-in"
+              className="group flex h-full w-full flex-col overflow-hidden rounded-3xl border bg-white text-left transition hover:-translate-y-1 hover:shadow-[0_24px_40px_-24px_rgba(12,28,56,0.45)] cursor-zoom-in"
             >
               <span className="relative block aspect-[4/3] overflow-hidden bg-[#f3efe7]">
                 <Image src={p.image} alt="" fill sizes="(min-width:1024px) 280px, 50vw" className="object-cover object-top transition duration-700 group-hover:scale-105" />

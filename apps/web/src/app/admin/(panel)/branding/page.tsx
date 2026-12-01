@@ -18,7 +18,8 @@ const COLOR_FIELDS: { key: keyof Theme; label: string; hint: string }[] = [
 ];
 
 const PRESETS: { name: string; theme: Theme }[] = [
-  { name: "Butterfly (logo)", theme: DEFAULT_THEME },
+  { name: "Navy & bronze (SB logo)", theme: DEFAULT_THEME },
+  { name: "Purple & green (old logo)", theme: { primary: "#3c1854", secondary: "#184830", highlight: "#c0a8e4", background: "#fbf8f3" } },
   { name: "Royal blue & gold", theme: { primary: "#1d2f6f", secondary: "#8a6a12", highlight: "#e9c46a", background: "#fbf8f1" } },
   { name: "Magenta & plum", theme: { primary: "#7a1f5c", secondary: "#3d5a3a", highlight: "#f2a7cf", background: "#fdf7fa" } },
   { name: "Emerald & gold", theme: { primary: "#0f4c3a", secondary: "#9a6b12", highlight: "#d9c27a", background: "#fbf9f2" } },
@@ -124,7 +125,7 @@ export default function BrandingPage() {
             <div className="brand-preview overflow-hidden rounded-2xl border" style={{ background: "var(--brand-bg)" }}>
               <div className="flex items-center gap-3 bg-white p-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={content.brand.logoUrl || "/images/logo-mark.png"} alt="" className="size-10 object-contain" />
+                <img src={content.brand.logoUrl || "/brand/sb-mark.svg"} alt="" className="size-10 object-contain" />
                 <div className="leading-tight">
                   <p className="font-serif text-lg font-semibold" style={{ color: "var(--brand-secondary)" }}>
                     {content.brand.name}
