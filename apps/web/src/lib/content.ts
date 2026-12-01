@@ -383,8 +383,12 @@ export function mergeContent(saved: unknown): SiteContent {
     const v = saved[k];
     if (isObj(v) && isObj(def)) out[k] = { ...def, ...v };
   }
-  return out as SiteContent;
+  const c = out as SiteContent;
+  // Content saved before the logo change still points at the old butterfly default → show the new SB logo.
+  if (!c.brand.logoUrl || LEGACY_LOGOS.includes(c.brand.logoUrl)) c.brand = { ...c.brand, logoUrl: DEFAULT_CONTENT.brand.logoUrl };
+  return c;
 }
+const LEGACY_LOGOS = ["/images/logo-mark.png", "/images/logo.png"];
 
 const HEX = /^#[0-9a-f]{6}$/i;
 export function mergeTheme(saved: unknown): Theme {
