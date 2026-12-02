@@ -34,8 +34,8 @@ async function main() {
     await prisma.teamMember.createMany({
       data: [
         { name: "Vidhi Jha", role: "Founder & Director", photoUrl: "/images/vidhi-jha.jpg", order: 1 },
-        { name: "Ekta Rahul Bhaiya", role: "Vice President", order: 2 },
-        { name: "Suruchi Diwakarrao Ade", role: "Secretary", order: 3 },
+        { name: "Ekta Rahul Bhaiya", role: "Vice President", photoUrl: "/images/team/ekta-bhaiya.jpg", order: 2 },
+        { name: "Suruchi Diwakarrao Ade", role: "Secretary", photoUrl: "/images/team/suruchi-ade.jpg", order: 3 },
         ...committee.map((name, i) => ({ name, role: "Core Committee", order: 10 + i })),
         ...honour.map((name, i) => ({ name, role: "Honour Member", order: 30 + i })),
       ],

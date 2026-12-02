@@ -83,8 +83,8 @@ const FALLBACK_RAW: RawSiteData = {
   },
   team: [
     { id: "1", name: "Vidhi Jha", role: "Founder & Director", bio: null, photoUrl: "/images/vidhi-jha.jpg" },
-    { id: "2", name: "Ekta Rahul Bhaiya", role: "Vice President", bio: null, photoUrl: null },
-    { id: "3", name: "Suruchi Diwakarrao Ade", role: "Secretary", bio: null, photoUrl: null },
+    { id: "2", name: "Ekta Rahul Bhaiya", role: "Vice President", bio: null, photoUrl: "/images/team/ekta-bhaiya.jpg" },
+    { id: "3", name: "Suruchi Diwakarrao Ade", role: "Secretary", bio: null, photoUrl: "/images/team/suruchi-ade.jpg" },
     ...["Harsha Jharia", "Padmashree Sarda", "Vandana Vyas", "Preeti Chaudhary", "Deepti Wakade", "Nikita Bagdi", "Bhavna Jain", "Nazish"].map(
       (name, i) => ({ id: `c${i}`, name, role: "Core Committee", bio: null, photoUrl: null }),
     ),
