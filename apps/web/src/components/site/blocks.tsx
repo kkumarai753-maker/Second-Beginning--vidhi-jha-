@@ -1,3 +1,4 @@
+import * as React from "react";
 import Image from "@/components/site/smart-image";
 import Link from "next/link";
 import { ArrowRight, Check, Quote } from "lucide-react";
@@ -5,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Reveal, RevealItem, Stagger } from "./motion";
 import { SectionHeading } from "./section-heading";
 import { iconFor, type IconItem, type SiteContent } from "@/lib/content";
-import { waUrl } from "@/lib/utils";
+import { cn, waUrl } from "@/lib/utils";
 import { QUICK_MESSAGES } from "@/lib/wa-messages";
 import type { TeamMember, Testimonial } from "@/lib/api";
 import { WaIcon } from "@/components/site/brand-icons";
@@ -109,30 +110,106 @@ function initials(name: string) {
 }
 
 const GROUP_ROLES = ["Core Committee", "Honour Member"];
+const isFounder = (m: TeamMember) => m.order === 1 || /founder/i.test(m.role);
+const GAP_REM = 1.5;
 
+function MemberPhoto({ m, size }: { m: TeamMember; size: "lg" | "md" }) {
+  return (
+    <div
+      className={cn(
+        "relative shrink-0 overflow-hidden rounded-full bg-lavender-100 ring-4 ring-offset-4",
+        size === "lg" ? "size-40 ring-lavender-300" : "size-32 ring-lavender-200",
+      )}
+    >
+      {m.photoUrl ? (
+        <Image src={m.photoUrl} alt={m.name} fill sizes={size === "lg" ? "160px" : "128px"} className="object-cover object-top" />
+      ) : (
+        <span className="grid size-full place-items-center font-serif text-4xl font-semibold text-primary">{initials(m.name)}</span>
+      )}
+    </div>
+  );
+}
+
+function MemberCard({ m, founder = false, tick }: { m: TeamMember; founder?: boolean; tick?: "sm" | "md" }) {
+  return (
+    <RevealItem
+      className={cn(
+        "relative flex w-full flex-col items-center gap-4 rounded-3xl border bg-white p-6 text-center shadow-[0_10px_40px_-28px_rgba(12,28,56,0.45)] lg:p-7",
+        founder && "max-w-sm border-lavender-300 p-8",
+        // short vertical line from the row's connector down to this card (desktop chart)
+        tick === "sm" && "sm:before:absolute sm:before:-top-8 sm:before:left-1/2 sm:before:h-8 sm:before:w-0.5 sm:before:-translate-x-1/2 sm:before:bg-forest-800/35",
+        tick === "md" && "md:before:absolute md:before:-top-8 md:before:left-1/2 md:before:h-8 md:before:w-0.5 md:before:-translate-x-1/2 md:before:bg-forest-800/35",
+      )}
+    >
+      <MemberPhoto m={m} size={founder ? "lg" : "md"} />
+      <div className="flex flex-col gap-1">
+        <h3 className={cn("font-semibold text-balance", founder ? "text-3xl" : "text-2xl")}>{m.name}</h3>
+        <p className="font-bold text-forest-800">{m.role}</p>
+      </div>
+      {m.bio && <p className="text-pretty text-muted-foreground">{m.bio}</p>}
+    </RevealItem>
+  );
+}
+
+function Connector({ className }: { className?: string }) {
+  return <span aria-hidden className={cn("block h-8 w-0.5 bg-forest-800/35", className)} />;
+}
+
+/** One row of the core-team chart, with the bracket line joining the members (like the client’s diagram). */
+function ChartRow({ people }: { people: TeamMember[] }) {
+  const n = people.length;
+  const inset = `calc((100% - ${(n - 1) * GAP_REM}rem) / ${2 * n})`;
+  return (
+    <Stagger
+      className={cn(
+        "relative grid w-full",
+        n === 1 && "max-w-sm",
+        n === 2 && "max-w-3xl gap-6 sm:grid-cols-2 sm:pt-8",
+        n >= 3 && "max-w-5xl gap-6 md:grid-cols-3 md:pt-8",
+      )}
+    >
+      {(n === 2 || n === 3) && (
+        <span aria-hidden className={cn("absolute top-0 hidden h-0.5 bg-forest-800/35", n === 2 ? "sm:block" : "md:block")} style={{ left: inset, right: inset }} />
+      )}
+      {people.map((m) => (
+        <MemberCard key={m.id} m={m} tick={n === 2 ? "sm" : n === 3 ? "md" : undefined} />
+      ))}
+    </Stagger>
+  );
+}
+
+/**
+ * Team chart: Founder & Director on top, then the Core Team — first row (order 2–9) and second row (order 10+),
+ * then the Core Committee / Honour Members lists. Rows are set in Admin → Team ("Position in team chart").
+ */
 export function TeamGrid({ team }: { team: TeamMember[] }) {
-  const leaders = team.filter((m) => !GROUP_ROLES.includes(m.role));
+  const founders = team.filter(isFounder);
+  const core = team.filter((m) => !isFounder(m) && !GROUP_ROLES.includes(m.role));
+  const rows = [core.filter((m) => (m.order ?? 0) < 10), core.filter((m) => (m.order ?? 0) >= 10)].filter((r) => r.length);
   const groups = GROUP_ROLES.map((role) => ({ role, people: team.filter((m) => m.role === role) })).filter((g) => g.people.length);
   return (
-    <div className="flex flex-col gap-12">
-      <Stagger className="flex flex-wrap justify-center gap-6">
-        {leaders.map((m) => (
-          <RevealItem key={m.id} className="flex w-full max-w-xs flex-col items-center gap-4 rounded-3xl border bg-white p-8 text-center">
-            <div className="relative size-36 overflow-hidden rounded-full bg-lavender-100 ring-4 ring-lavender-200 ring-offset-4">
-              {m.photoUrl ? (
-                <Image src={m.photoUrl} alt={m.name} fill sizes="144px" className="object-cover object-top" />
-              ) : (
-                <span className="grid size-full place-items-center font-serif text-5xl font-semibold text-primary">{initials(m.name)}</span>
-              )}
-            </div>
-            <div>
-              <h3 className="text-2xl font-semibold">{m.name}</h3>
-              <p className="font-bold text-forest-800">{m.role}</p>
-            </div>
-            {m.bio && <p className="text-muted-foreground">{m.bio}</p>}
-          </RevealItem>
-        ))}
-      </Stagger>
+    <div className="flex flex-col gap-14">
+      <div className="flex flex-col items-center">
+        {founders.length > 0 && (
+          <Stagger className="flex w-full flex-wrap justify-center gap-6">
+            {founders.map((m) => (
+              <MemberCard key={m.id} m={m} founder />
+            ))}
+          </Stagger>
+        )}
+        {rows.length > 0 && (
+          <>
+            {founders.length > 0 && <Connector />}
+            <span className="rounded-full bg-primary px-5 py-2 text-sm font-extrabold tracking-[0.16em] text-primary-foreground uppercase">Core Team</span>
+            {rows.map((row, i) => (
+              <React.Fragment key={i}>
+                <Connector />
+                <ChartRow people={row} />
+              </React.Fragment>
+            ))}
+          </>
+        )}
+      </div>
       {groups.map((g) => (
         <Reveal key={g.role} className="flex flex-col items-center gap-5">
           <h3 className="eyebrow text-plum-700">{g.role === "Core Committee" ? "Core committee" : "Honour members"}</h3>

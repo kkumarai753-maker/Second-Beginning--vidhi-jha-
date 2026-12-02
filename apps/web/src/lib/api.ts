@@ -44,7 +44,7 @@ export type EventItem = {
   rsvpCount: number;
 };
 
-export type TeamMember = { id: string; name: string; role: string; bio: string | null; photoUrl: string | null };
+export type TeamMember = { id: string; name: string; role: string; bio: string | null; photoUrl: string | null; order?: number };
 export type Testimonial = { id: string; name: string; location: string | null; quote: string };
 export type GalleryImage = { id: string; url: string; caption: string };
 
@@ -82,12 +82,20 @@ const FALLBACK_RAW: RawSiteData = {
     whatsappCommunity: "",
   },
   team: [
-    { id: "1", name: "Vidhi Jha", role: "Founder & Director", bio: null, photoUrl: "/images/vidhi-jha.jpg" },
-    { id: "2", name: "Ekta Rahul Bhaiya", role: "Vice President", bio: null, photoUrl: "/images/team/ekta-bhaiya.jpg" },
-    { id: "3", name: "Suruchi Diwakarrao Ade", role: "Secretary", bio: null, photoUrl: "/images/team/suruchi-ade.jpg" },
-    ...["Harsha Jharia", "Padmashree Sarda", "Vandana Vyas", "Preeti Chaudhary", "Deepti Wakade", "Nikita Bagdi", "Bhavna Jain", "Nazish"].map(
-      (name, i) => ({ id: `c${i}`, name, role: "Core Committee", bio: null, photoUrl: null }),
-    ),
+    { id: "t1", name: "Vidhi Jha", role: "Founder & Director", bio: null, photoUrl: "/images/vidhi-jha.jpg", order: 1 },
+    { id: "t2", name: "Ekta Rahul Bhaiya", role: "Vice President", bio: "Interior designer, Vastu consultant and motivational speaker. Women of the Year 2022.", photoUrl: "/images/team/ekta-bhaiya.jpg", order: 2 },
+    { id: "t3", name: "Suruchi Diwakarrao Ade", role: "Secretary", bio: "Interior designer and founder of SUTARRA the design co., with 10+ years in modular furniture.", photoUrl: "/images/team/suruchi-ade.jpg", order: 3 },
+    { id: "t11", name: "Dr. Harsha Jharia", role: "Core Team", bio: "Chief Administrative Officer, Women’s Education Society, L.A.D. College for Women, Nagpur. Woman of the Year 2023.", photoUrl: "/images/team/harsha-jharia.jpg", order: 11 },
+    { id: "t12", name: "Nikita Deepak Bagdi", role: "Core Team", bio: "Director, Bagdi Builders & Developers, and Past President, Pragati Rajasthani Mahila Mandal.", photoUrl: "/images/team/nikita-bagdi.jpg", order: 12 },
+    { id: "t13", name: "Vandana Vyas", role: "Core Team", bio: "Award-winning dancer and social worker — titles include Mrs. Khoobsurat and Shrimati Nagpur.", photoUrl: "/images/team/vandana-vyas.jpg", order: 13 },
+    ...["Padmashree Sarda", "Preeti Chaudhary", "Deepti Wakade", "Bhavna Jain", "Nazish"].map((name, i) => ({
+      id: `c${i}`,
+      name,
+      role: "Core Committee",
+      bio: null,
+      photoUrl: null,
+      order: 20 + i,
+    })),
     ...["Neeraj Jain", "Priya Sinha", "Meenakshi Kulkarni", "Dharna Awasthi"].map((name, i) => ({
       id: `h${i}`,
       name,

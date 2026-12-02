@@ -5,7 +5,7 @@ import { Plus, Quote, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { Input, Label, Textarea } from "@/components/ui/form-controls";
+import { Input, Label, NativeSelect, Textarea } from "@/components/ui/form-controls";
 import { adminApi } from "@/lib/admin-api";
 import { ImageField } from "@/components/admin/fields";
 
@@ -23,6 +23,39 @@ function PhotoInput({ initial }: { initial: string }) {
   );
 }
 
+const POSITIONS = [
+  { value: "top", label: "Top of the chart (Founder & Director)" },
+  { value: "row1", label: "Core Team — first row" },
+  { value: "row2", label: "Core Team — second row" },
+  { value: "committee", label: "Core Committee list (names only)" },
+  { value: "honour", label: "Honour Members list (names only)" },
+] as const;
+type Position = (typeof POSITIONS)[number]["value"];
+
+function positionOf(m: Member): Position {
+  if (m.role === "Core Committee") return "committee";
+  if (m.role === "Honour Member") return "honour";
+  if (m.order === 1 || /founder/i.test(m.role)) return "top";
+  return m.order >= 10 ? "row2" : "row1";
+}
+
+/** Keeps a member's place within the chosen row and moves them when the row changes. */
+function placement(position: Position, role: string, current: number | undefined) {
+  const within = (lo: number, hi: number, fallback: number) => (current !== undefined && current >= lo && current <= hi ? current : fallback);
+  switch (position) {
+    case "top":
+      return { role, order: 1 };
+    case "row1":
+      return { role, order: within(2, 9, 5) };
+    case "row2":
+      return { role, order: within(10, 19, 15) };
+    case "committee":
+      return { role: "Core Committee", order: within(20, 29, 25) };
+    case "honour":
+      return { role: "Honour Member", order: within(30, 99, 35) };
+  }
+}
+
 function TeamEditor() {
   const [team, setTeam] = React.useState<Member[] | null>(null);
   const load = React.useCallback(() => adminApi<Member[]>("/team").then(setTeam).catch((e) => toast.error(e.message)), []);
@@ -31,12 +64,13 @@ function TeamEditor() {
   async function save(e: React.FormEvent<HTMLFormElement>, m: Member | null) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
+    const place = placement(String(fd.get("position") ?? "row2") as Position, String(fd.get("role") ?? ""), m?.order);
     const body = {
       name: fd.get("name"),
-      role: fd.get("role"),
+      role: place.role,
       bio: fd.get("bio") || null,
       photoUrl: fd.get("photoUrl") || null,
-      order: Number(fd.get("order") ?? 0),
+      order: place.order,
     };
     try {
       if (m) await adminApi(`/team/${m.id}`, { method: "PATCH", json: body });
@@ -74,14 +108,26 @@ function TeamEditor() {
         <Label htmlFor={`bio-${m?.id ?? "new"}`}>Short bio (optional)</Label>
         <Textarea id={`bio-${m?.id ?? "new"}`} name="bio" defaultValue={m?.bio ?? ""} className="min-h-20" />
       </div>
-      <input type="hidden" name="order" defaultValue={m?.order ?? (team?.length ?? 0) + 1} />
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
+        <Label htmlFor={`position-${m?.id ?? "new"}`}>Position in team chart</Label>
+        <NativeSelect id={`position-${m?.id ?? "new"}`} name="position" defaultValue={m ? positionOf(m) : "row2"}>
+          {POSITIONS.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </NativeSelect>
+      </div>
     </>
   );
 
   return (
     <Card>
-      <CardTitle>Office bearers</CardTitle>
-      <CardDescription>Shown on the home and About pages.</CardDescription>
+      <CardTitle>Team chart</CardTitle>
+      <CardDescription>
+        Shown on the home and About pages as a chart: Founder &amp; Director on top, then the Core Team in two rows, then the Core Committee and
+        Honour Members lists. Choose each person’s place with “Position in team chart”.
+      </CardDescription>
       <div className="flex flex-col gap-4">
         {team?.map((m) => (
           <form key={m.id} onSubmit={(e) => save(e, m)} className="grid gap-3 rounded-2xl border p-4 sm:grid-cols-2">

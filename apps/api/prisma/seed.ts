@@ -28,15 +28,19 @@ async function main() {
   }
 
   if ((await prisma.teamMember.count()) === 0) {
-    // Office bearers (NGO DARPAN) and core committee / honour members (launch invitation)
-    const committee = ["Harsha Jharia", "Padmashree Sarda", "Vandana Vyas", "Preeti Chaudhary", "Deepti Wakade", "Nikita Bagdi", "Bhavna Jain", "Nazish"];
+    // Founder & Director, then the Core Team chart (order 2–9 = first row, 10–19 = second row),
+    // then the core committee / honour members lists (launch invitation)
+    const committee = ["Padmashree Sarda", "Preeti Chaudhary", "Deepti Wakade", "Bhavna Jain", "Nazish"];
     const honour = ["Neeraj Jain", "Priya Sinha", "Meenakshi Kulkarni", "Dharna Awasthi"];
     await prisma.teamMember.createMany({
       data: [
-        { name: "Vidhi Jha", role: "Founder & Director", photoUrl: "/images/vidhi-jha.jpg", order: 1 },
-        { name: "Ekta Rahul Bhaiya", role: "Vice President", photoUrl: "/images/team/ekta-bhaiya.jpg", order: 2 },
-        { name: "Suruchi Diwakarrao Ade", role: "Secretary", photoUrl: "/images/team/suruchi-ade.jpg", order: 3 },
-        ...committee.map((name, i) => ({ name, role: "Core Committee", order: 10 + i })),
+        { name: "Vidhi Jha", role: "Founder & Director", bio: null, photoUrl: "/images/vidhi-jha.jpg", order: 1 },
+        { name: "Ekta Rahul Bhaiya", role: "Vice President", bio: "Interior designer, Vastu consultant and motivational speaker. Women of the Year 2022.", photoUrl: "/images/team/ekta-bhaiya.jpg", order: 2 },
+        { name: "Suruchi Diwakarrao Ade", role: "Secretary", bio: "Interior designer and founder of SUTARRA the design co., with 10+ years in modular furniture.", photoUrl: "/images/team/suruchi-ade.jpg", order: 3 },
+        { name: "Dr. Harsha Jharia", role: "Core Team", bio: "Chief Administrative Officer, Women’s Education Society, L.A.D. College for Women, Nagpur. Woman of the Year 2023.", photoUrl: "/images/team/harsha-jharia.jpg", order: 11 },
+        { name: "Nikita Deepak Bagdi", role: "Core Team", bio: "Director, Bagdi Builders & Developers, and Past President, Pragati Rajasthani Mahila Mandal.", photoUrl: "/images/team/nikita-bagdi.jpg", order: 12 },
+        { name: "Vandana Vyas", role: "Core Team", bio: "Award-winning dancer and social worker — titles include Mrs. Khoobsurat and Shrimati Nagpur.", photoUrl: "/images/team/vandana-vyas.jpg", order: 13 },
+        ...committee.map((name, i) => ({ name, role: "Core Committee", order: 20 + i })),
         ...honour.map((name, i) => ({ name, role: "Honour Member", order: 30 + i })),
       ],
     });
