@@ -3,13 +3,14 @@
 import * as React from "react";
 import Image from "@/components/site/smart-image";
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, MessageCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/form-controls";
 import { cn } from "@/lib/utils";
 import { iconFor, type IconItem } from "@/lib/content";
 import { submitWithWhatsAppFallback } from "@/lib/submit";
 import { waMessage } from "@/lib/wa-messages";
+import { WaIcon } from "@/components/site/brand-icons";
 
 type Form = {
   name: string;
@@ -121,7 +122,7 @@ export function JoinForm({ fee, interests, ageGroups, whatsappNumber }: { fee: s
         </p>
         <Button asChild variant="whatsapp" size="lg">
           <a href={done.whatsappUrl} target="_blank" rel="noopener">
-            <MessageCircle /> {done.viaWhatsApp ? "Send on WhatsApp" : "Say hello on WhatsApp"}
+            <WaIcon className="ring-2 ring-white/90" /> {done.viaWhatsApp ? "Send on WhatsApp" : "Say hello on WhatsApp"}
           </a>
         </Button>
         <p className="text-sm text-muted-foreground">Sending this message helps us reach you faster.</p>

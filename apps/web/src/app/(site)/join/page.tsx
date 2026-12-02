@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Image from "@/components/site/smart-image";
-import { Check, MessageCircle } from "lucide-react";
+import { Check } from "lucide-react";
 import { JoinForm } from "@/components/site/join-form";
 import { Button } from "@/components/ui/button";
 import { getSite } from "@/lib/api";
 import { waUrl } from "@/lib/utils";
 import { QUICK_MESSAGES } from "@/lib/wa-messages";
+import { WaIcon } from "@/components/site/brand-icons";
 
 export const metadata: Metadata = { title: "Become a Member" };
 export const dynamic = "force-dynamic";
@@ -35,7 +36,7 @@ export default async function JoinPage() {
             <p className="font-bold">Prefer to talk first?</p>
             <Button asChild variant="whatsapp" className="w-fit">
               <a href={waUrl(settings.whatsappNumber, QUICK_MESSAGES.join)} target="_blank" rel="noopener">
-                <MessageCircle /> Join via WhatsApp
+                <WaIcon className="ring-2 ring-white/90" /> Join via WhatsApp
               </a>
             </Button>
           </div>

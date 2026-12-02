@@ -1,6 +1,6 @@
 import Image from "@/components/site/smart-image";
 import Link from "next/link";
-import { ArrowRight, Check, MessageCircle, Quote } from "lucide-react";
+import { ArrowRight, Check, Quote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Reveal, RevealItem, Stagger } from "./motion";
 import { SectionHeading } from "./section-heading";
@@ -8,6 +8,7 @@ import { iconFor, type IconItem, type SiteContent } from "@/lib/content";
 import { waUrl } from "@/lib/utils";
 import { QUICK_MESSAGES } from "@/lib/wa-messages";
 import type { TeamMember, Testimonial } from "@/lib/api";
+import { WaIcon } from "@/components/site/brand-icons";
 
 export function ActivitiesGrid({ items, detailed = false }: { items: IconItem[]; detailed?: boolean }) {
   return (
@@ -190,7 +191,7 @@ export function CtaBand({ whatsappNumber, cta }: { whatsappNumber: string; cta: 
             </Button>
             <Button asChild size="lg" variant="whatsapp">
               <a href={waUrl(whatsappNumber, QUICK_MESSAGES.join)} target="_blank" rel="noopener">
-                <MessageCircle /> WhatsApp
+                <WaIcon className="ring-2 ring-white/90" /> WhatsApp
               </a>
             </Button>
           </div>

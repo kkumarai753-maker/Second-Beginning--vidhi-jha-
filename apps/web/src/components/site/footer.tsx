@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import { Logo } from "./logo";
 import { SocialIcons } from "./social-icons";
 import { InstallAppButton } from "@/components/pwa/install-button";
@@ -7,6 +7,7 @@ import { NAV, ORG, type SiteContent } from "@/lib/content";
 import { waUrl } from "@/lib/utils";
 import { QUICK_MESSAGES } from "@/lib/wa-messages";
 import type { Settings } from "@/lib/api";
+import { CallIcon, WaIcon } from "@/components/site/brand-icons";
 
 export function SiteFooter({ settings, content }: { settings: Settings; content: SiteContent }) {
   const { brand } = content;
@@ -46,7 +47,7 @@ export function SiteFooter({ settings, content }: { settings: Settings; content:
           </a>
           {settings.phone && (
             <a href={`tel:${settings.phone.replace(/[^\d+]/g, "")}`} className="flex items-center gap-3 hover:text-white">
-              <Phone className="size-5 shrink-0 text-lavender-300" aria-hidden />
+              <CallIcon className="size-5" />
               {settings.phone}
             </a>
           )}
@@ -56,7 +57,7 @@ export function SiteFooter({ settings, content }: { settings: Settings; content:
             rel="noopener"
             className="flex items-center gap-3 hover:text-white"
           >
-            <MessageCircle className="size-5 shrink-0 text-lavender-300" aria-hidden />
+            <WaIcon className="size-5" />
             Chat on WhatsApp
           </a>
         </div>

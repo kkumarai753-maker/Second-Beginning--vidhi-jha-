@@ -2,8 +2,9 @@
 
 import * as React from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { MessageCircle, Phone, X, Send } from "lucide-react";
-import { waUrl } from "@/lib/utils";
+import { X, Send } from "lucide-react";
+import { CallIcon, WaIcon } from "@/components/site/brand-icons";
+import { cn, waUrl } from "@/lib/utils";
 import { QUICK_MESSAGES } from "@/lib/wa-messages";
 
 const QUICK = [
@@ -38,9 +39,7 @@ export function WhatsAppFab({ number, phone }: { number: string; phone?: string 
             className="w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5"
           >
             <div className="flex items-center gap-3 bg-forest-800 px-5 py-4 text-white">
-              <span className="grid size-11 place-items-center rounded-full bg-white/15">
-                <MessageCircle className="size-6" aria-hidden />
-              </span>
+              <WaIcon className="size-11 ring-2 ring-white/80" />
               <div className="leading-tight">
                 <p className="font-serif text-lg font-semibold">Second Beginning</p>
                 <p className="text-sm text-forest-100">Usually replies within a few hours</p>
@@ -76,9 +75,9 @@ export function WhatsAppFab({ number, phone }: { number: string; phone?: string 
           animate={{ opacity: 1, y: 0 }}
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.95 }}
-          className="mr-1.5 grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_10px_30px_-8px_rgba(12,28,56,0.7)] ring-2 ring-white"
+          className="mr-1 grid size-14 place-items-center rounded-full bg-white shadow-[0_10px_30px_-8px_rgba(37,99,235,0.7)] ring-2 ring-white"
         >
-          <Phone className="size-6" aria-hidden />
+          <CallIcon className="size-full" />
         </motion.a>
       )}
       <div className="flex items-center gap-3">
@@ -103,10 +102,13 @@ export function WhatsAppFab({ number, phone }: { number: string; phone?: string 
           aria-label={open ? "Close WhatsApp chat" : "Chat with us on WhatsApp"}
           whileHover={{ scale: 1.06 }}
           whileTap={{ scale: 0.95 }}
-          className="relative grid size-16 place-items-center rounded-full bg-whatsapp text-white shadow-[0_10px_30px_-8px_rgba(31,168,85,0.7)] cursor-pointer"
+          className={cn(
+            "relative grid size-16 place-items-center rounded-full text-white shadow-[0_10px_30px_-8px_rgba(31,168,85,0.7)] ring-2 ring-white cursor-pointer",
+            open ? "bg-whatsapp" : "bg-white",
+          )}
         >
           {!open && <span aria-hidden className="absolute inset-0 animate-ping rounded-full bg-whatsapp/40 [animation-duration:2.5s]" />}
-          {open ? <X className="size-7" /> : <MessageCircle className="size-8" />}
+          {open ? <X className="size-7" /> : <WaIcon className="relative size-full" />}
         </motion.button>
       </div>
     </div>

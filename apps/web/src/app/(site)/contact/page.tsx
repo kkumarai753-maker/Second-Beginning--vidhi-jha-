@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import { PageHero } from "@/components/site/blocks";
 import { ContactForm } from "@/components/site/contact-form";
 import { Button } from "@/components/ui/button";
 import { getSite } from "@/lib/api";
 import { waUrl } from "@/lib/utils";
 import { QUICK_MESSAGES } from "@/lib/wa-messages";
+import { CallIcon, WaIcon } from "@/components/site/brand-icons";
 
 export const metadata: Metadata = { title: "Contact" };
 export const dynamic = "force-dynamic";
@@ -36,7 +37,7 @@ export default async function ContactPage() {
             </a>
             {settings.phone && (
               <a href={`tel:${settings.phone}`} className="flex gap-4 hover:text-primary">
-                <Phone className="mt-1 size-6 shrink-0 text-plum-700" aria-hidden />
+                <CallIcon className="mt-0.5 size-7" />
                 <span>
                   <span className="block font-bold">Phone</span>
                   {settings.phone}
@@ -45,7 +46,7 @@ export default async function ContactPage() {
             )}
             <Button asChild variant="whatsapp" size="lg" className="w-fit">
               <a href={waUrl(settings.whatsappNumber, QUICK_MESSAGES.general)} target="_blank" rel="noopener">
-                <MessageCircle /> Chat on WhatsApp
+                <WaIcon className="ring-2 ring-white/90" /> Chat on WhatsApp
               </a>
             </Button>
           </div>

@@ -1,11 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, MessageCircle } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/form-controls";
 import { submitWithWhatsAppFallback } from "@/lib/submit";
 import { waMessage } from "@/lib/wa-messages";
+import { WaIcon } from "@/components/site/brand-icons";
 
 export function ContactForm({ whatsappNumber }: { whatsappNumber: string }) {
   const [state, setState] = React.useState<"idle" | "sending" | "done">("idle");
@@ -62,7 +63,7 @@ export function ContactForm({ whatsappNumber }: { whatsappNumber: string }) {
         </p>
         <Button asChild variant="whatsapp">
           <a href={result.whatsappUrl} target="_blank" rel="noopener">
-            <MessageCircle /> Continue on WhatsApp
+            <WaIcon className="ring-2 ring-white/90" /> Continue on WhatsApp
           </a>
         </Button>
       </div>

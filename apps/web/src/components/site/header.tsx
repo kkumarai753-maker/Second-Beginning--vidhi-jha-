@@ -3,22 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Briefcase,
-  CalendarDays,
-  ChevronRight,
-  HeartHandshake,
-  Home,
-  Images,
-  Info,
-  LayoutGrid,
-  Mail,
-  MessageCircle,
-  Newspaper,
-  Phone,
-  Sparkles,
-  Type,
-} from "lucide-react";
+import { Briefcase, CalendarDays, ChevronRight, HeartHandshake, Home, Images, Info, LayoutGrid, Mail, Newspaper, Sparkles, Type } from "lucide-react";
 import { Logo } from "./logo";
 import { SocialIcons } from "./social-icons";
 import { InstallAppButton } from "@/components/pwa/install-button";
@@ -29,6 +14,7 @@ import { cn, waUrl } from "@/lib/utils";
 import { QUICK_MESSAGES } from "@/lib/wa-messages";
 import type { Settings } from "@/lib/api";
 import type { SiteContent } from "@/lib/content";
+import { CallIcon, WaIcon } from "@/components/site/brand-icons";
 
 const NAV_META: Record<string, { icon: React.ElementType; hint: string }> = {
   "/": { icon: Home, hint: "Start here" },
@@ -115,7 +101,7 @@ export function SiteHeader({ settings, brand }: { settings: Settings; brand: Sit
                 light ? "bg-white/15 text-white ring-1 ring-white/30 backdrop-blur hover:bg-white/25" : "bg-forest-800/10 text-forest-800 hover:bg-forest-800/15",
               )}
             >
-              <Phone className="size-5" aria-hidden />
+              <CallIcon className="size-7" />
               <span className="hidden lg:inline">{settings.phone}</span>
             </a>
           )}
@@ -194,13 +180,13 @@ export function SiteHeader({ settings, brand }: { settings: Settings; brand: Sit
                       {tel && (
                         <Button asChild size="lg" className="justify-start">
                           <a href={tel}>
-                            <Phone /> Call {settings.phone}
+                            <CallIcon className="ring-2 ring-white/90" /> Call {settings.phone}
                           </a>
                         </Button>
                       )}
                       <Button asChild size="lg" variant="whatsapp" className="justify-start">
                         <a href={waUrl(settings.whatsappNumber, QUICK_MESSAGES.general)} target="_blank" rel="noopener">
-                          <MessageCircle /> Chat on WhatsApp
+                          <WaIcon className="ring-2 ring-white/90" /> Chat on WhatsApp
                         </a>
                       </Button>
                       {settings.email && (

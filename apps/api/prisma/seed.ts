@@ -84,6 +84,9 @@ async function main() {
         { url: "/images/speaker-on-stage.jpg", caption: "Sharing her story", order: 9 },
         { url: "/images/audience-smiles.jpg", caption: "A hall full of smiles", order: 10 },
         { url: "/images/programme-audience.jpg", caption: "Listening and learning together", order: 11 },
+        { url: "/images/diwali-sneh-milan.jpg", caption: "Diwali Sneh Milan — Nov 2026", order: 12 },
+        { url: "/images/launch-guests-group.jpg", caption: "Our launch with IPS Vinita Sahu — 2 Aug 2026", order: 13 },
+        { url: "/images/launch-guests-group-2.jpg", caption: "Core committee and guests at the launch", order: 14 },
       ],
     });
   }

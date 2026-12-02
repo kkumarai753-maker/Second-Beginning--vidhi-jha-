@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { BriefcaseBusiness, MessageCircle } from "lucide-react";
+import { BriefcaseBusiness } from "lucide-react";
 import { PageHero, CtaBand } from "@/components/site/blocks";
 import { JobList } from "@/components/site/careers";
 import { Button } from "@/components/ui/button";
 import { getCareers, getSite } from "@/lib/api";
 import { waUrl } from "@/lib/utils";
 import { QUICK_MESSAGES } from "@/lib/wa-messages";
+import { WaIcon } from "@/components/site/brand-icons";
 
 export const metadata: Metadata = { title: "Careers", description: "Jobs, internships and volunteering at Second Beginning Welfare Foundation, Nagpur." };
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export default async function CareersPage() {
             <p className="text-muted-foreground">{c.emptyText}</p>
             <Button asChild variant="whatsapp">
               <a href={waUrl(site.settings.whatsappNumber, QUICK_MESSAGES.careers)} target="_blank" rel="noopener">
-                <MessageCircle /> Ask about opportunities
+                <WaIcon className="ring-2 ring-white/90" /> Ask about opportunities
               </a>
             </Button>
           </div>

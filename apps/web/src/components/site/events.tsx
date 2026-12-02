@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "@/components/site/smart-image";
-import { CalendarDays, CheckCircle2, MapPin, MessageCircle, Users } from "lucide-react";
+import { CalendarDays, CheckCircle2, MapPin, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -11,6 +11,7 @@ import { formatEventDate } from "@/lib/utils";
 import { submitWithWhatsAppFallback } from "@/lib/submit";
 import { waMessage } from "@/lib/wa-messages";
 import type { EventItem } from "@/lib/api";
+import { WaIcon } from "@/components/site/brand-icons";
 
 function RsvpDialog({ event, whatsappNumber }: { event: EventItem; whatsappNumber: string }) {
   const [state, setState] = React.useState<"idle" | "sending" | "done">("idle");
@@ -60,7 +61,7 @@ function RsvpDialog({ event, whatsappNumber }: { event: EventItem; whatsappNumbe
             </DialogDescription>
             <Button asChild variant="whatsapp" size="lg">
               <a href={waLink} target="_blank" rel="noopener">
-                <MessageCircle /> Confirm on WhatsApp
+                <WaIcon className="ring-2 ring-white/90" /> Confirm on WhatsApp
               </a>
             </Button>
           </div>

@@ -3,12 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { ArrowRight, MessageCircle, Pause, Play } from "lucide-react";
+import { ArrowRight, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { SiteContent } from "@/lib/content";
 import { waUrl } from "@/lib/utils";
 import { QUICK_MESSAGES } from "@/lib/wa-messages";
-
+import { WaIcon } from "@/components/site/brand-icons";
 
 /** Full-bleed hero with a muted loop of real event footage. */
 export function HeroVideo({ whatsappNumber, hero, brand }: { whatsappNumber: string; hero: SiteContent["hero"]; brand: SiteContent["brand"] }) {
@@ -111,7 +111,7 @@ export function HeroVideo({ whatsappNumber, hero, brand }: { whatsappNumber: str
           </Button>
           <Button asChild size="lg" variant="whatsapp">
             <a href={waUrl(whatsappNumber, QUICK_MESSAGES.join)} target="_blank" rel="noopener">
-              <MessageCircle /> {hero.whatsappLabel}
+              <WaIcon className="ring-2 ring-white/90" /> {hero.whatsappLabel}
             </a>
           </Button>
         </div>

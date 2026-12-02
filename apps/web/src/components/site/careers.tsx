@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Briefcase, CalendarClock, CheckCircle2, ChevronDown, MapPin, MessageCircle, Send } from "lucide-react";
+import { Briefcase, CalendarClock, CheckCircle2, ChevronDown, MapPin, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -10,6 +10,7 @@ import { submitWithWhatsAppFallback } from "@/lib/submit";
 import { waMessage } from "@/lib/wa-messages";
 import { cn } from "@/lib/utils";
 import type { Job } from "@/lib/api";
+import { WaIcon } from "@/components/site/brand-icons";
 
 const fmtDate = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 const lines = (t: string) => t.split(/\r?\n/).map((l) => l.replace(/^[-•*▪️\s]+/, "").trim()).filter(Boolean);
@@ -132,7 +133,7 @@ function ApplyForm({ job, whatsappNumber }: { job: Job; whatsappNumber: string }
         </DialogDescription>
         <Button asChild variant="whatsapp">
           <a href={result.whatsappUrl} target="_blank" rel="noopener">
-            <MessageCircle /> {result.refCode ? "Also send on WhatsApp" : "Send on WhatsApp"}
+            <WaIcon className="ring-2 ring-white/90" /> {result.refCode ? "Also send on WhatsApp" : "Send on WhatsApp"}
           </a>
         </Button>
       </div>
