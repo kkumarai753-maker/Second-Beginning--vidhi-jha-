@@ -18,6 +18,12 @@ const schema = z.object({
   WHATSAPP_WELCOME_TEMPLATE: z.string().optional().default(""), // approved template name
   WHATSAPP_TEMPLATE_LANG: z.string().optional().default("en"),
   ADMIN_WHATSAPP_NUMBER: z.string().optional().default(""),
+  // Outgoing email (password-reset links). Optional: can also be set from Admin → Account & admins.
+  SMTP_HOST: z.string().optional().default(""),
+  SMTP_PORT: z.coerce.number().optional().default(465),
+  SMTP_USER: z.string().optional().default(""),
+  SMTP_PASS: z.string().optional().default(""),
+  MAIL_FROM_NAME: z.string().optional().default("Second Beginning"),
 });
 
 export const env = schema.parse(process.env);

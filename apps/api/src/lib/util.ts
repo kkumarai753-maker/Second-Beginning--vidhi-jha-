@@ -10,6 +10,9 @@ export function errorHandler(err: unknown, _req: Request, res: Response, _next: 
   if (err instanceof ZodError) {
     return res.status(400).json({ error: "Please check the form", issues: err.flatten().fieldErrors });
   }
+  // Errors thrown on purpose with a 4xx status carry a message meant for the user
+  const status = (err as { status?: number })?.status;
+  if (status && status >= 400 && status < 500) return res.status(status).json({ error: (err as Error).message });
   console.error(err);
   res.status(500).json({ error: "Something went wrong. Please try again." });
 }

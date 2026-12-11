@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
-import { KeyRound, Trash2, UserPlus } from "lucide-react";
+import { KeyRound, LockKeyhole, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/form-controls";
 import { adminApi, ApiError } from "@/lib/admin-api";
+import { MailSettingsCard } from "@/components/admin/mail-settings";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 type U = { id: string; name: string; email: string; createdAt: string };
 
@@ -52,6 +54,21 @@ export default function AccountPage() {
     }
   }
 
+  const [resetFor, setResetFor] = React.useState<U | null>(null);
+  async function setPasswordFor(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!resetFor) return;
+    const fd = new FormData(e.currentTarget);
+    if (fd.get("np") !== fd.get("np2")) return toast.error("The two passwords don’t match");
+    try {
+      await adminApi(`/users/${resetFor.id}/password`, { method: "POST", json: { password: fd.get("np") } });
+      toast.success(`New password set for ${resetFor.name} — share it with them privately`);
+      setResetFor(null);
+    } catch (err) {
+      toast.error(errText(err));
+    }
+  }
+
   async function remove(u: U) {
     if (!window.confirm(`Remove admin access for ${u.name} (${u.email})?`)) return;
     try {
@@ -66,7 +83,7 @@ export default function AccountPage() {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-3xl font-semibold text-primary">Account & admins</h1>
-        <p className="text-muted-foreground">Change your password and decide who can manage the website.</p>
+        <p className="text-muted-foreground">Change your password, reset another admin’s password, and connect the email used for “Forgot password?”.</p>
       </div>
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <Card>
@@ -105,9 +122,14 @@ export default function AccountPage() {
                   <p className="truncate text-sm text-muted-foreground">{u.email}</p>
                 </div>
                 {me?.sub !== u.id && (
-                  <Button size="sm" variant="ghost" onClick={() => remove(u)} aria-label={`Remove ${u.name}`}>
-                    <Trash2 className="size-4 text-destructive" />
-                  </Button>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <Button size="sm" variant="secondary" onClick={() => setResetFor(u)}>
+                      <LockKeyhole className="size-4" /> Set new password
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => remove(u)} aria-label={`Remove ${u.name}`}>
+                      <Trash2 className="size-4 text-destructive" />
+                    </Button>
+                  </div>
                 )}
               </li>
             ))}
@@ -137,7 +159,26 @@ export default function AccountPage() {
             </div>
           </form>
         </Card>
+        <MailSettingsCard defaultEmail={me?.email} />
       </div>
+
+      <Dialog open={!!resetFor} onOpenChange={(o) => !o && setResetFor(null)}>
+        <DialogContent className="max-w-md">
+          <DialogTitle>Set a new password for {resetFor?.name}</DialogTitle>
+          <DialogDescription>Use this when {resetFor?.name} has forgotten their password. Share the new one with them privately.</DialogDescription>
+          <form onSubmit={setPasswordFor} className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="np">New password (at least 8 characters)</Label>
+              <Input id="np" name="np" type="text" minLength={8} required autoComplete="off" />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="np2">Type it again</Label>
+              <Input id="np2" name="np2" type="text" minLength={8} required autoComplete="off" />
+            </div>
+            <Button type="submit">Save new password</Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

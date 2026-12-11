@@ -19,14 +19,14 @@ export async function adminApi<T>(path: string, init: RequestInit & { json?: unk
     body: json !== undefined ? JSON.stringify(json) : rest.body,
     ...rest,
   });
-  if (res.status === 401 && typeof window !== "undefined" && !path.startsWith("/login")) {
+  if (res.status === 401 && typeof window !== "undefined" && !/^\/(login|forgot-password|reset-password)/.test(path)) {
     window.location.href = `/admin/login?next=${encodeURIComponent(window.location.pathname)}`;
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new ApiError(data.error ?? "Request failed", res.status, data.issues);
   // after any change, refresh the public website straight away
   const method = (rest.method ?? "GET").toUpperCase();
-  if (method !== "GET" && !/^\/(login|logout|password|media)/.test(path)) {
+  if (method !== "GET" && !/^\/(login|logout|password|media|forgot-password|reset-password|mail-settings|users\/[^/]+\/password)/.test(path)) {
     fetch("/revalidate", { method: "POST", credentials: "same-origin" }).catch(() => undefined);
   }
   return data as T;

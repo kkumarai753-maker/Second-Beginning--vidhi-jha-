@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -42,10 +43,18 @@ function LoginForm() {
         <Input id="email" name="email" type="email" autoComplete="username" required />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor="password">Password</Label>
+        <div className="flex items-baseline justify-between gap-3">
+          <Label htmlFor="password">Password</Label>
+          <Link href="/admin/forgot-password" className="text-sm font-bold text-forest-800 underline-offset-4 hover:underline">
+            Forgot password?
+          </Link>
+        </div>
         <Input id="password" name="password" type="password" autoComplete="current-password" required />
       </div>
       <FieldError>{error}</FieldError>
+      {params.get("reset") === "1" && !error && (
+        <p className="rounded-xl bg-forest-100 p-3 text-sm font-semibold text-forest-900">Your password has been changed. Please sign in with the new password.</p>
+      )}
       <Button type="submit" size="lg" disabled={busy}>
         <Lock /> {busy ? "Signing in…" : "Sign in"}
       </Button>
