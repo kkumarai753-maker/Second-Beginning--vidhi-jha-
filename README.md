@@ -41,6 +41,13 @@ cd ../web && npm install && npm run dev                       # website on :3000
 ```
 Admin login uses `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `apps/api/.env`.
 
+## Live addresses
+- Website: https://secondbeginning.in (`www.` redirects here)
+- Admin panel: https://admin.secondbeginning.in (`secondbeginning.in/admin/...` redirects here)
+
+Domain registered at Hostinger; DNS there points `@` (A 216.198.79.1, 64.29.17.1), `www` and `admin` (CNAME) at Vercel.
+The admin subdomain is served by the website project; `apps/web/src/middleware.ts` maps it onto `/admin`.
+
 ## Deploy (Vercel)
 
 Two Vercel projects from this repo:
