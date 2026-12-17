@@ -1,0 +1,31 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker name in the Cloudflare dashboard
+  "name": "second-beginning--vidhi-jha",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Self-reference, required by OpenNext; must match "name"
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "second-beginning--vidhi-jha"
+    }
+  ],
+  "images": {
+    // Next.js <Image> optimisation via Cloudflare Images
+    "binding": "IMAGES"
+  },
+  "observability": { "enabled": true },
+  // Runtime values (server side). NEXT_PUBLIC_* and API_URL must ALSO be set as
+  // build variables in the Cloudflare dashboard, because Next.js reads them at build time.
+  "vars": {
+    "API_URL": "https://second-beginning-api-sunrise-tech-origin.vercel.app",
+    "NEXT_PUBLIC_SITE_URL": "https://secondbeginning.in",
+    "NEXT_PUBLIC_WHATSAPP_NUMBER": "919309019127"
+  }
+}
