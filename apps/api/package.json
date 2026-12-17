@@ -12,7 +12,9 @@
     "seed": "tsx prisma/seed.ts",
     "typecheck": "tsc --noEmit",
     "vercel-build": "prisma generate && prisma migrate deploy && tsx prisma/seed.ts",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "cf:build": "prisma generate",
+    "cf:deploy": "prisma generate && wrangler deploy"
   },
   "license": "ISC",
   "dependencies": {
@@ -41,7 +43,8 @@
     "@types/pg": "^8.23.1",
     "prisma": "^6.19.3",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "wrangler": "^4.175.0"
   },
   "private": true,
   "prisma": {

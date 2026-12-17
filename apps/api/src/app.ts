@@ -1,4 +1,4 @@
-import express, { type Request } from "express";
+import express, { type Request, type RequestHandler } from "express";
 import cors from "cors";
 import helmet from "helmet";
 import { env } from "./env";
@@ -9,7 +9,7 @@ import { errorHandler } from "./lib/util";
 import { prisma } from "./lib/prisma";
 import { redis } from "./lib/redis";
 
-export function createApp() {
+export function createApp(opts: { perRequest?: RequestHandler } = {}) {
   const app = express();
   app.set("trust proxy", 1);
   app.use(helmet());
@@ -22,6 +22,8 @@ export function createApp() {
       },
     }),
   );
+  // Runs after body parsing so the per-request context reaches every route handler
+  if (opts.perRequest) app.use(opts.perRequest);
 
   app.get("/api/health", async (_req, res) => {
     const db = await prisma.$queryRaw`SELECT 1`.then(() => "ok").catch(() => "down");

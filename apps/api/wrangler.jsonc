@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Second Beginning API on Cloudflare Workers
+  "name": "second-beginning-api",
+  "main": "cloudflare/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Node-only packages that are never used on Workers (no Redis, no .env file)
+  "alias": {
+    "bullmq": "./cloudflare/stub.ts",
+    "ioredis": "./cloudflare/stub.ts",
+    "dotenv/config": "./cloudflare/stub.ts"
+  },
+  // Hourly event reminders (Workers Cron Trigger, in place of BullMQ delayed jobs)
+  "triggers": { "crons": ["0 * * * *"] },
+  "observability": { "enabled": true },
+  // Plain settings. Secrets (DATABASE_URL, JWT_SECRET, optional WHATSAPP_*/SMTP_*)
+  // are added in the Cloudflare dashboard → Settings → Variables and secrets.
+  "vars": {
+    "NODE_ENV": "production",
+    "CORS_ORIGIN": "https://secondbeginning.in,https://admin.secondbeginning.in,https://www.secondbeginning.in",
+    "ADMIN_URL": "https://admin.secondbeginning.in",
+    "ADMIN_EMAIL": "secondbeginning50plus@gmail.com",
+    "WHATSAPP_NUMBER": "919309019127"
+  },
+  // Keep dashboard-added secrets/variables on every deploy
+  "keep_vars": true
+}
