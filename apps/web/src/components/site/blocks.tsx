@@ -151,23 +151,36 @@ function MemberCard({ m, size }: { m: TeamMember; size: "lg" | "md" }) {
   );
 }
 
-/** Core Committee members first, then Executive Committee members — each with photo (or initials) and name. */
+/** Core Committee members first (photo cards), then Executive Committee members below (names only). */
 export function TeamGrid({ team }: { team: TeamMember[] }) {
   const groups = TEAM_GROUPS.map((g) => ({ ...g, people: team.filter((m) => m.role === g.role) })).filter((g) => g.people.length);
   return (
     <div className="flex flex-col gap-16">
-      {groups.map((g, i) => (
+      {groups.map((g) => (
         <div key={g.role} className="flex flex-col items-center gap-8">
           <Reveal>
             <span className="inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-extrabold tracking-[0.16em] text-primary-foreground uppercase">
               {g.title}
             </span>
           </Reveal>
-          <Stagger className="flex w-full max-w-6xl flex-wrap justify-center gap-6">
-            {g.people.map((m) => (
-              <MemberCard key={m.id} m={m} size={i === 0 ? "lg" : "md"} />
-            ))}
-          </Stagger>
+          {g.role === "Core Committee" ? (
+            <Stagger className="flex w-full max-w-6xl flex-wrap justify-center gap-6">
+              {g.people.map((m) => (
+                <MemberCard key={m.id} m={m} size="lg" />
+              ))}
+            </Stagger>
+          ) : (
+            <Stagger className="flex w-full max-w-5xl flex-wrap justify-center gap-4">
+              {g.people.map((m) => (
+                <RevealItem
+                  key={m.id}
+                  className="rounded-2xl border bg-white px-6 py-4 text-center font-serif text-xl font-semibold text-primary shadow-[0_10px_40px_-28px_rgba(12,28,56,0.45)]"
+                >
+                  {m.name}
+                </RevealItem>
+              ))}
+            </Stagger>
+          )}
         </div>
       ))}
     </div>

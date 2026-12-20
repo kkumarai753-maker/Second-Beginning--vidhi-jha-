@@ -34,6 +34,57 @@ const groupInfo = (g: Group) => GROUPS.find((x) => x.value === g)!;
 /** Position within the group (1, 2, 3 …), stored as an overall order so Core always comes before Executive. */
 const placeOf = (m: Member) => m.order - groupInfo(groupOf(m)).start + 1;
 
+/** Name, committee and position for everyone; photo and short bio only for the Core Committee (the Executive Committee shows names only). */
+function MemberFields({ m, nextPlace }: { m: Member | null; nextPlace: (g: Group) => number }) {
+  const id = m?.id ?? "new";
+  const [group, setGroup] = React.useState<Group>(m ? groupOf(m) : "Executive Committee");
+  const [place, setPlace] = React.useState<number>(m ? placeOf(m) : nextPlace("Executive Committee"));
+  return (
+    <>
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
+        <Label htmlFor={`name-${id}`}>Name</Label>
+        <Input id={`name-${id}`} name="name" defaultValue={m?.name} placeholder="e.g. Mrs. Deepti Wakade" required />
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`group-${id}`}>Committee</Label>
+        <NativeSelect
+          id={`group-${id}`}
+          name="group"
+          value={group}
+          onChange={(e) => {
+            const g = e.target.value as Group;
+            setGroup(g);
+            if (!m) setPlace(nextPlace(g));
+          }}
+        >
+          {GROUPS.map((g) => (
+            <option key={g.value} value={g.value}>
+              {g.label}
+            </option>
+          ))}
+        </NativeSelect>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`place-${id}`}>Position in list (1 = first)</Label>
+        <Input id={`place-${id}`} name="place" type="number" min={1} max={99} value={place} onChange={(e) => setPlace(Number(e.target.value))} required />
+      </div>
+      {group === "Core Committee" ? (
+        <>
+          <div className="sm:col-span-2">
+            <PhotoInput initial={m?.photoUrl ?? ""} />
+          </div>
+          <div className="flex flex-col gap-1.5 sm:col-span-2">
+            <Label htmlFor={`bio-${id}`}>Short bio (optional)</Label>
+            <Textarea id={`bio-${id}`} name="bio" defaultValue={m?.bio ?? ""} className="min-h-20" />
+          </div>
+        </>
+      ) : (
+        <p className="text-sm text-muted-foreground sm:col-span-2">Executive Committee members are shown by name only.</p>
+      )}
+    </>
+  );
+}
+
 function TeamEditor() {
   const [team, setTeam] = React.useState<Member[] | null>(null);
   const load = React.useCallback(() => adminApi<Member[]>("/team").then(setTeam).catch((e) => toast.error(e.message)), []);
@@ -47,8 +98,9 @@ function TeamEditor() {
     const body = {
       name: fd.get("name"),
       role: group,
-      bio: fd.get("bio") || null,
-      photoUrl: fd.get("photoUrl") || null,
+      // only the Core Committee shows a photo and bio
+      bio: group === "Core Committee" ? fd.get("bio") || null : null,
+      photoUrl: group === "Core Committee" ? fd.get("photoUrl") || null : null,
       order: groupInfo(group).start + place - 1,
     };
     try {
@@ -72,43 +124,7 @@ function TeamEditor() {
 
   const nextPlace = (g: Group) => (team?.filter((x) => groupOf(x) === g).length ?? 0) + 1;
 
-  const fields = (m: Member | null) => (
-    <>
-      <div className="flex flex-col gap-1.5 sm:col-span-2">
-        <Label htmlFor={`name-${m?.id ?? "new"}`}>Name</Label>
-        <Input id={`name-${m?.id ?? "new"}`} name="name" defaultValue={m?.name} placeholder="e.g. Mrs. Deepti Wakade" required />
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`group-${m?.id ?? "new"}`}>Committee</Label>
-        <NativeSelect id={`group-${m?.id ?? "new"}`} name="group" defaultValue={m ? groupOf(m) : "Executive Committee"}>
-          {GROUPS.map((g) => (
-            <option key={g.value} value={g.value}>
-              {g.label}
-            </option>
-          ))}
-        </NativeSelect>
-      </div>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`place-${m?.id ?? "new"}`}>Position in list (1 = first)</Label>
-        <Input
-          id={`place-${m?.id ?? "new"}`}
-          name="place"
-          type="number"
-          min={1}
-          max={99}
-          defaultValue={m ? placeOf(m) : nextPlace("Executive Committee")}
-          required
-        />
-      </div>
-      <div className="sm:col-span-2">
-        <PhotoInput initial={m?.photoUrl ?? ""} />
-      </div>
-      <div className="flex flex-col gap-1.5 sm:col-span-2">
-        <Label htmlFor={`bio-${m?.id ?? "new"}`}>Short bio (optional)</Label>
-        <Textarea id={`bio-${m?.id ?? "new"}`} name="bio" defaultValue={m?.bio ?? ""} className="min-h-20" />
-      </div>
-    </>
-  );
+  const fields = (m: Member | null) => <MemberFields m={m} nextPlace={nextPlace} />;
 
   const memberForm = (m: Member) => (
     <form key={m.id} onSubmit={(e) => save(e, m)} className="grid gap-3 rounded-2xl border p-4 sm:grid-cols-2">
@@ -128,8 +144,8 @@ function TeamEditor() {
     <Card>
       <CardTitle>Core Committee &amp; Executive Committee</CardTitle>
       <CardDescription>
-        Shown on the home and About pages right under “Meet our founder”: Core Committee Members first, then Executive Committee Members. Upload a
-        photo for anyone — without one, their initials are shown. Use “Position in list” to change the order.
+        Shown on the home and About pages right under “Meet our founder”: Core Committee Members first (with photo), then Executive Committee
+        Members below (names only). Use “Position in list” to change the order.
       </CardDescription>
       <div className="flex flex-col gap-6">
         {GROUPS.map((g) => {
