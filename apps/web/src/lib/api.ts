@@ -83,7 +83,6 @@ const FALLBACK_RAW: RawSiteData = {
   },
   team: [
     ...([
-      ["Mrs. Vidhi Jha", "/images/vidhi-jha.jpg", null],
       ["Suruchi Adde", "/images/team/suruchi-ade.jpg", "Interior designer and founder of SUTARRA the design co., with 10+ years in modular furniture."],
       ["Mrs. Ekta Bhaiya", "/images/team/ekta-bhaiya.jpg", "Interior designer, Vastu consultant and motivational speaker. Women of the Year 2022."],
       ["Dr. Harsha Jhariya", "/images/team/harsha-jharia.jpg", "Chief Administrative Officer, Women’s Education Society, L.A.D. College for Women, Nagpur. Woman of the Year 2023."],

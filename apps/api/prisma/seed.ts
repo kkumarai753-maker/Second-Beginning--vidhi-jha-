@@ -38,7 +38,6 @@ async function main() {
       return { photoUrl: m?.photoUrl ?? null, bio: m?.bio ?? null };
     };
     const core: [string, string?][] = [
-      ["Mrs. Vidhi Jha", "vidhi"],
       ["Suruchi Adde", "suruchi"],
       ["Mrs. Ekta Bhaiya", "ekta"],
       ["Dr. Harsha Jhariya", "harsha"],
@@ -68,6 +67,21 @@ async function main() {
       prisma.setting.create({ data: { key: TEAM_FLAG, value: new Date().toISOString() } }),
     ]);
     console.log(`Team updated: ${core.length} core committee, ${executive.length} executive committee members`);
+  }
+
+  // One-time update: the founder is shown in "Meet our founder", so she is not repeated in the Core Committee cards.
+  // The remaining Core Committee members are numbered 1, 2, 3 … again. Runs once per database.
+  const FOUNDER_FLAG = "teamFounderNotInCore2026";
+  if (!(await prisma.setting.findUnique({ where: { key: FOUNDER_FLAG } }))) {
+    const core = await prisma.teamMember.findMany({ where: { role: "Core Committee" }, orderBy: { order: "asc" } });
+    const founder = core.filter((m) => /vidhi/i.test(m.name));
+    const rest = core.filter((m) => !/vidhi/i.test(m.name));
+    await prisma.$transaction([
+      prisma.teamMember.deleteMany({ where: { id: { in: founder.map((m) => m.id) } } }),
+      ...rest.map((m, i) => prisma.teamMember.update({ where: { id: m.id }, data: { order: 1 + i } })),
+      prisma.setting.create({ data: { key: FOUNDER_FLAG, value: new Date().toISOString() } }),
+    ]);
+    if (founder.length) console.log(`Founder removed from Core Committee cards; ${rest.length} core committee members`);
   }
 
   if ((await prisma.event.count()) === 0) {
