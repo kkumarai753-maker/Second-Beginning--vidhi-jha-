@@ -23,38 +23,16 @@ function PhotoInput({ initial }: { initial: string }) {
   );
 }
 
-const POSITIONS = [
-  { value: "top", label: "Top of the chart (Founder & Director)" },
-  { value: "row1", label: "Core Team — first row" },
-  { value: "row2", label: "Core Team — second row" },
-  { value: "committee", label: "Core Committee list (names only)" },
-  { value: "honour", label: "Honour Members list (names only)" },
+const GROUPS = [
+  { value: "Core Committee", label: "Core Committee Members", start: 1 },
+  { value: "Executive Committee", label: "Executive Committee Members", start: 101 },
 ] as const;
-type Position = (typeof POSITIONS)[number]["value"];
+type Group = (typeof GROUPS)[number]["value"];
 
-function positionOf(m: Member): Position {
-  if (m.role === "Core Committee") return "committee";
-  if (m.role === "Honour Member") return "honour";
-  if (m.order === 1 || /founder/i.test(m.role)) return "top";
-  return m.order >= 10 ? "row2" : "row1";
-}
-
-/** Keeps a member's place within the chosen row and moves them when the row changes. */
-function placement(position: Position, role: string, current: number | undefined) {
-  const within = (lo: number, hi: number, fallback: number) => (current !== undefined && current >= lo && current <= hi ? current : fallback);
-  switch (position) {
-    case "top":
-      return { role, order: 1 };
-    case "row1":
-      return { role, order: within(2, 9, 5) };
-    case "row2":
-      return { role, order: within(10, 19, 15) };
-    case "committee":
-      return { role: "Core Committee", order: within(20, 29, 25) };
-    case "honour":
-      return { role: "Honour Member", order: within(30, 99, 35) };
-  }
-}
+const groupOf = (m: Member): Group => (m.role === "Executive Committee" ? "Executive Committee" : "Core Committee");
+const groupInfo = (g: Group) => GROUPS.find((x) => x.value === g)!;
+/** Position within the group (1, 2, 3 …), stored as an overall order so Core always comes before Executive. */
+const placeOf = (m: Member) => m.order - groupInfo(groupOf(m)).start + 1;
 
 function TeamEditor() {
   const [team, setTeam] = React.useState<Member[] | null>(null);
@@ -64,13 +42,14 @@ function TeamEditor() {
   async function save(e: React.FormEvent<HTMLFormElement>, m: Member | null) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const place = placement(String(fd.get("position") ?? "row2") as Position, String(fd.get("role") ?? ""), m?.order);
+    const group = String(fd.get("group") ?? "Core Committee") as Group;
+    const place = Math.min(99, Math.max(1, Number(fd.get("place")) || 1));
     const body = {
       name: fd.get("name"),
-      role: place.role,
+      role: group,
       bio: fd.get("bio") || null,
       photoUrl: fd.get("photoUrl") || null,
-      order: place.order,
+      order: groupInfo(group).start + place - 1,
     };
     try {
       if (m) await adminApi(`/team/${m.id}`, { method: "PATCH", json: body });
@@ -91,15 +70,35 @@ function TeamEditor() {
     load();
   }
 
+  const nextPlace = (g: Group) => (team?.filter((x) => groupOf(x) === g).length ?? 0) + 1;
+
   const fields = (m: Member | null) => (
     <>
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5 sm:col-span-2">
         <Label htmlFor={`name-${m?.id ?? "new"}`}>Name</Label>
-        <Input id={`name-${m?.id ?? "new"}`} name="name" defaultValue={m?.name} required />
+        <Input id={`name-${m?.id ?? "new"}`} name="name" defaultValue={m?.name} placeholder="e.g. Mrs. Deepti Wakade" required />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`role-${m?.id ?? "new"}`}>Role</Label>
-        <Input id={`role-${m?.id ?? "new"}`} name="role" defaultValue={m?.role} required />
+        <Label htmlFor={`group-${m?.id ?? "new"}`}>Committee</Label>
+        <NativeSelect id={`group-${m?.id ?? "new"}`} name="group" defaultValue={m ? groupOf(m) : "Executive Committee"}>
+          {GROUPS.map((g) => (
+            <option key={g.value} value={g.value}>
+              {g.label}
+            </option>
+          ))}
+        </NativeSelect>
+      </div>
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`place-${m?.id ?? "new"}`}>Position in list (1 = first)</Label>
+        <Input
+          id={`place-${m?.id ?? "new"}`}
+          name="place"
+          type="number"
+          min={1}
+          max={99}
+          defaultValue={m ? placeOf(m) : nextPlace("Executive Committee")}
+          required
+        />
       </div>
       <div className="sm:col-span-2">
         <PhotoInput initial={m?.photoUrl ?? ""} />
@@ -108,42 +107,44 @@ function TeamEditor() {
         <Label htmlFor={`bio-${m?.id ?? "new"}`}>Short bio (optional)</Label>
         <Textarea id={`bio-${m?.id ?? "new"}`} name="bio" defaultValue={m?.bio ?? ""} className="min-h-20" />
       </div>
-      <div className="flex flex-col gap-1.5 sm:col-span-2">
-        <Label htmlFor={`position-${m?.id ?? "new"}`}>Position in team chart</Label>
-        <NativeSelect id={`position-${m?.id ?? "new"}`} name="position" defaultValue={m ? positionOf(m) : "row2"}>
-          {POSITIONS.map((p) => (
-            <option key={p.value} value={p.value}>
-              {p.label}
-            </option>
-          ))}
-        </NativeSelect>
-      </div>
     </>
+  );
+
+  const memberForm = (m: Member) => (
+    <form key={m.id} onSubmit={(e) => save(e, m)} className="grid gap-3 rounded-2xl border p-4 sm:grid-cols-2">
+      {fields(m)}
+      <div className="flex gap-2 sm:col-span-2">
+        <Button type="submit" size="sm">
+          <Save className="size-4" /> Save
+        </Button>
+        <Button type="button" size="sm" variant="ghost" onClick={() => remove(m)}>
+          <Trash2 className="size-4 text-destructive" /> Remove
+        </Button>
+      </div>
+    </form>
   );
 
   return (
     <Card>
-      <CardTitle>Team chart</CardTitle>
+      <CardTitle>Core Committee &amp; Executive Committee</CardTitle>
       <CardDescription>
-        Shown on the home and About pages as a chart: Founder &amp; Director on top, then the Core Team in two rows, then the Core Committee and
-        Honour Members lists. Choose each person’s place with “Position in team chart”.
+        Shown on the home and About pages right under “Meet our founder”: Core Committee Members first, then Executive Committee Members. Upload a
+        photo for anyone — without one, their initials are shown. Use “Position in list” to change the order.
       </CardDescription>
-      <div className="flex flex-col gap-4">
-        {team?.map((m) => (
-          <form key={m.id} onSubmit={(e) => save(e, m)} className="grid gap-3 rounded-2xl border p-4 sm:grid-cols-2">
-            {fields(m)}
-            <div className="flex gap-2 sm:col-span-2">
-              <Button type="submit" size="sm">
-                <Save className="size-4" /> Save
-              </Button>
-              <Button type="button" size="sm" variant="ghost" onClick={() => remove(m)}>
-                <Trash2 className="size-4 text-destructive" /> Remove
-              </Button>
+      <div className="flex flex-col gap-6">
+        {GROUPS.map((g) => {
+          const people = team?.filter((m) => groupOf(m) === g.value) ?? [];
+          return (
+            <div key={g.value} className="flex flex-col gap-4">
+              <p className="font-bold text-primary">
+                {g.label} <span className="font-normal text-muted-foreground">({people.length})</span>
+              </p>
+              {people.map(memberForm)}
             </div>
-          </form>
-        ))}
+          );
+        })}
         <form onSubmit={(e) => save(e, null)} className="grid gap-3 rounded-2xl border border-dashed p-4 sm:grid-cols-2">
-          <p className="font-bold sm:col-span-2">Add a team member</p>
+          <p className="font-bold sm:col-span-2">Add a committee member</p>
           {fields(null)}
           <div className="sm:col-span-2">
             <Button type="submit" size="sm" variant="secondary">

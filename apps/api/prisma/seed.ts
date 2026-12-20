@@ -46,6 +46,49 @@ async function main() {
     });
   }
 
+  // One-time update (Dec 2026): the team is now the Core Committee and Executive Committee lists from the client.
+  // Honour members and the old chart are removed; photos and bios already uploaded for the same people are kept.
+  // Runs once per database (flag in Setting); later changes are made in Admin → Team & stories.
+  const TEAM_FLAG = "teamCommittees2026";
+  if (!(await prisma.setting.findUnique({ where: { key: TEAM_FLAG } }))) {
+    const existing = await prisma.teamMember.findMany();
+    const carry = (key?: string) => {
+      const m = key ? existing.find((x) => x.name.toLowerCase().includes(key)) : undefined;
+      return { photoUrl: m?.photoUrl ?? null, bio: m?.bio ?? null };
+    };
+    const core: [string, string?][] = [
+      ["Mrs. Vidhi Jha", "vidhi"],
+      ["Suruchi Adde", "suruchi"],
+      ["Mrs. Ekta Bhaiya", "ekta"],
+      ["Dr. Harsha Jhariya", "harsha"],
+      ["Mrs. Vandana Vyas", "vandana"],
+      ["Mrs. Nikita Bagdi", "nikita"],
+      ["Mrs. Deepti Wakade", "deepti"],
+    ];
+    const executive = [
+      "Dr. Preeti Sawarkar",
+      "Mrs. Puja Jham",
+      "Mrs. Shalu Mishra",
+      "Bhavana Jain",
+      "Meena Gupta",
+      "Dr. Swati Giri",
+      "Neeta Nayak",
+      "Alka Tote",
+      "Aarti Bhoyar",
+    ];
+    const data = [
+      ...core.map(([name, key], i) => ({ name, role: "Core Committee", order: 1 + i, ...carry(key) })),
+      // Old names-only entries had no photos or bios, so executive members start fresh
+      ...executive.map((name, i) => ({ name, role: "Executive Committee", order: 101 + i, photoUrl: null, bio: null })),
+    ];
+    await prisma.$transaction([
+      prisma.teamMember.deleteMany({}),
+      prisma.teamMember.createMany({ data }),
+      prisma.setting.create({ data: { key: TEAM_FLAG, value: new Date().toISOString() } }),
+    ]);
+    console.log(`Team updated: ${core.length} core committee, ${executive.length} executive committee members`);
+  }
+
   if ((await prisma.event.count()) === 0) {
     await prisma.event.createMany({
       data: [

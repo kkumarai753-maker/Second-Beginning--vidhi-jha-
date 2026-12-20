@@ -8,7 +8,7 @@ import { VisionMission } from "@/components/site/vision-mission";
 import { EventCard } from "@/components/site/events";
 import { Gallery } from "@/components/site/gallery";
 import { Reveal } from "@/components/site/motion";
-import { ActivitiesGrid, Benefits, CtaBand, JoinSteps, TeamGrid, Testimonials, WhyJoin } from "@/components/site/blocks";
+import { ActivitiesGrid, Benefits, CtaBand, JoinSteps, TeamSection, Testimonials, WhyJoin } from "@/components/site/blocks";
 import { FounderSpotlight, JourneyTimeline, NewsTeaser, VideoShowcase, Voices } from "@/components/site/story";
 import { ContactForm } from "@/components/site/contact-form";
 import { Button } from "@/components/ui/button";
@@ -60,7 +60,13 @@ const SECTIONS: Record<string, (site: SiteData) => React.ReactNode> = {
     </section>
   ),
 
-  founder: ({ content, settings }) => <FounderSpotlight founder={content.founder} message={settings.directorMessage} />,
+  // The Core Committee and Executive Committee are shown right under the founder.
+  founder: ({ content, settings, team }) => (
+    <>
+      <FounderSpotlight founder={content.founder} message={settings.directorMessage} />
+      <TeamSection team={team} heading={content.team} />
+    </>
+  ),
 
   visionMission: ({ content: { visionMission } }) => (
     <section className="container-page flex flex-col gap-10 py-20 sm:py-24">
@@ -167,13 +173,9 @@ const SECTIONS: Record<string, (site: SiteData) => React.ReactNode> = {
       </section>
     ),
 
-  team: ({ team, content }) =>
-    team.length > 0 && (
-      <section className="container-page flex flex-col gap-12 py-20 sm:py-24">
-        <SectionHeading eyebrow={content.team.eyebrow} title={content.team.title} />
-        <TeamGrid team={team} />
-      </section>
-    ),
+  // Only used when the founder section is hidden; otherwise the team already appears under the founder.
+  team: ({ team, content, layout }) =>
+    !layout.home.some((s) => s.key === "founder" && s.visible) && <TeamSection team={team} heading={content.team} />,
 
   testimonials: ({ testimonials }) => <Testimonials items={testimonials} />,
 

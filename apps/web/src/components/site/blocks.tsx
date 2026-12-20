@@ -102,6 +102,7 @@ export function JoinSteps({ fee, title, steps }: { fee?: string; title: string; 
 
 function initials(name: string) {
   return name
+    .replace(/^(mrs|mr|ms|miss|dr|smt|shri)\.?\s+/i, "")
     .split(" ")
     .filter(Boolean)
     .map((p) => p[0])
@@ -109,121 +110,80 @@ function initials(name: string) {
     .join("");
 }
 
-const GROUP_ROLES = ["Core Committee", "Honour Member"];
-const isFounder = (m: TeamMember) => m.order === 1 || /founder/i.test(m.role);
-const GAP_REM = 1.5;
+/** Team groups shown under the founder section, in this order. Set in Admin → Team & stories. */
+export const TEAM_GROUPS = [
+  { role: "Core Committee", title: "Core Committee Members" },
+  { role: "Executive Committee", title: "Executive Committee Members" },
+] as const;
 
 function MemberPhoto({ m, size }: { m: TeamMember; size: "lg" | "md" }) {
   return (
     <div
       className={cn(
         "relative shrink-0 overflow-hidden rounded-full bg-lavender-100 ring-4 ring-offset-4",
-        size === "lg" ? "size-40 ring-lavender-300" : "size-32 ring-lavender-200",
+        size === "lg" ? "size-32 ring-lavender-300" : "size-24 ring-lavender-200",
       )}
     >
       {m.photoUrl ? (
-        <Image src={m.photoUrl} alt={m.name} fill sizes={size === "lg" ? "160px" : "128px"} className="object-cover object-top" />
+        <Image src={m.photoUrl} alt={m.name} fill sizes={size === "lg" ? "128px" : "96px"} className="object-cover object-top" />
       ) : (
-        <span className="grid size-full place-items-center font-serif text-4xl font-semibold text-primary">{initials(m.name)}</span>
+        <span className={cn("grid size-full place-items-center font-serif font-semibold text-primary", size === "lg" ? "text-4xl" : "text-3xl")}>
+          {initials(m.name)}
+        </span>
       )}
     </div>
   );
 }
 
-function MemberCard({ m, founder = false, tick }: { m: TeamMember; founder?: boolean; tick?: "sm" | "md" }) {
+function MemberCard({ m, size }: { m: TeamMember; size: "lg" | "md" }) {
   return (
     <RevealItem
       className={cn(
-        "relative flex w-full flex-col items-center gap-4 rounded-3xl border bg-white p-6 text-center shadow-[0_10px_40px_-28px_rgba(12,28,56,0.45)] lg:p-7",
-        founder && "max-w-sm border-lavender-300 p-8",
-        // short vertical line from the row's connector down to this card (desktop chart)
-        tick === "sm" && "sm:before:absolute sm:before:-top-8 sm:before:left-1/2 sm:before:h-8 sm:before:w-0.5 sm:before:-translate-x-1/2 sm:before:bg-forest-800/35",
-        tick === "md" && "md:before:absolute md:before:-top-8 md:before:left-1/2 md:before:h-8 md:before:w-0.5 md:before:-translate-x-1/2 md:before:bg-forest-800/35",
+        "flex w-full flex-col items-center gap-4 rounded-3xl border bg-white p-6 text-center shadow-[0_10px_40px_-28px_rgba(12,28,56,0.45)]",
+        // fixed card widths so an incomplete last row sits in the middle
+        size === "lg" ? "sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-3rem)/3)] xl:w-[calc((100%-4.5rem)/4)]" : "sm:w-[calc((100%-1.5rem)/2)] md:w-[calc((100%-3rem)/3)] lg:w-[calc((100%-4.5rem)/4)]",
       )}
     >
-      <MemberPhoto m={m} size={founder ? "lg" : "md"} />
-      <div className="flex flex-col gap-1">
-        <h3 className={cn("font-semibold text-balance", founder ? "text-3xl" : "text-2xl")}>{m.name}</h3>
-        <p className="font-bold text-forest-800">{m.role}</p>
-      </div>
+      <MemberPhoto m={m} size={size} />
+      <h3 className={cn("font-semibold text-balance text-primary", size === "lg" ? "text-2xl" : "text-xl")}>{m.name}</h3>
       {m.bio && <p className="text-pretty text-muted-foreground">{m.bio}</p>}
     </RevealItem>
   );
 }
 
-function Connector({ className }: { className?: string }) {
-  return <span aria-hidden className={cn("block h-8 w-0.5 bg-forest-800/35", className)} />;
-}
-
-/** One row of the core-team chart, with the bracket line joining the members (like the client’s diagram). */
-function ChartRow({ people }: { people: TeamMember[] }) {
-  const n = people.length;
-  const inset = `calc((100% - ${(n - 1) * GAP_REM}rem) / ${2 * n})`;
+/** Core Committee members first, then Executive Committee members — each with photo (or initials) and name. */
+export function TeamGrid({ team }: { team: TeamMember[] }) {
+  const groups = TEAM_GROUPS.map((g) => ({ ...g, people: team.filter((m) => m.role === g.role) })).filter((g) => g.people.length);
   return (
-    <Stagger
-      className={cn(
-        "relative grid w-full",
-        n === 1 && "max-w-sm",
-        n === 2 && "max-w-3xl gap-6 sm:grid-cols-2 sm:pt-8",
-        n >= 3 && "max-w-5xl gap-6 md:grid-cols-3 md:pt-8",
-      )}
-    >
-      {(n === 2 || n === 3) && (
-        <span aria-hidden className={cn("absolute top-0 hidden h-0.5 bg-forest-800/35", n === 2 ? "sm:block" : "md:block")} style={{ left: inset, right: inset }} />
-      )}
-      {people.map((m) => (
-        <MemberCard key={m.id} m={m} tick={n === 2 ? "sm" : n === 3 ? "md" : undefined} />
+    <div className="flex flex-col gap-16">
+      {groups.map((g, i) => (
+        <div key={g.role} className="flex flex-col items-center gap-8">
+          <Reveal>
+            <span className="inline-block rounded-full bg-primary px-6 py-2.5 text-sm font-extrabold tracking-[0.16em] text-primary-foreground uppercase">
+              {g.title}
+            </span>
+          </Reveal>
+          <Stagger className="flex w-full max-w-6xl flex-wrap justify-center gap-6">
+            {g.people.map((m) => (
+              <MemberCard key={m.id} m={m} size={i === 0 ? "lg" : "md"} />
+            ))}
+          </Stagger>
+        </div>
       ))}
-    </Stagger>
+    </div>
   );
 }
 
-/**
- * Team chart: Founder & Director on top, then the Core Team — first row (order 2–9) and second row (order 10+),
- * then the Core Committee / Honour Members lists. Rows are set in Admin → Team ("Position in team chart").
- */
-export function TeamGrid({ team }: { team: TeamMember[] }) {
-  const founders = team.filter(isFounder);
-  const core = team.filter((m) => !isFounder(m) && !GROUP_ROLES.includes(m.role));
-  const rows = [core.filter((m) => (m.order ?? 0) < 10), core.filter((m) => (m.order ?? 0) >= 10)].filter((r) => r.length);
-  const groups = GROUP_ROLES.map((role) => ({ role, people: team.filter((m) => m.role === role) })).filter((g) => g.people.length);
+/** "Our team" section: heading plus the committee groups. Renders nothing when there is nobody to show. */
+export function TeamSection({ team, heading }: { team: TeamMember[]; heading: { eyebrow: string; title: string } }) {
+  if (!TEAM_GROUPS.some((g) => team.some((m) => m.role === g.role))) return null;
   return (
-    <div className="flex flex-col gap-14">
-      <div className="flex flex-col items-center">
-        {founders.length > 0 && (
-          <Stagger className="flex w-full flex-wrap justify-center gap-6">
-            {founders.map((m) => (
-              <MemberCard key={m.id} m={m} founder />
-            ))}
-          </Stagger>
-        )}
-        {rows.length > 0 && (
-          <>
-            {founders.length > 0 && <Connector />}
-            <span className="rounded-full bg-primary px-5 py-2 text-sm font-extrabold tracking-[0.16em] text-primary-foreground uppercase">Core Team</span>
-            {rows.map((row, i) => (
-              <React.Fragment key={i}>
-                <Connector />
-                <ChartRow people={row} />
-              </React.Fragment>
-            ))}
-          </>
-        )}
+    <section className="bg-lavender-50/60 py-20 sm:py-24">
+      <div className="container-page flex flex-col gap-12">
+        <SectionHeading eyebrow={heading.eyebrow} title={heading.title} />
+        <TeamGrid team={team} />
       </div>
-      {groups.map((g) => (
-        <Reveal key={g.role} className="flex flex-col items-center gap-5">
-          <h3 className="eyebrow text-plum-700">{g.role === "Core Committee" ? "Core committee" : "Honour members"}</h3>
-          <ul className="flex max-w-4xl flex-wrap justify-center gap-3">
-            {g.people.map((m) => (
-              <li key={m.id} className="flex items-center gap-3 rounded-full border bg-white py-2 pr-5 pl-2 font-bold">
-                <span className="grid size-10 place-items-center rounded-full bg-lavender-100 font-serif text-primary">{initials(m.name)}</span>
-                {m.name}
-              </li>
-            ))}
-          </ul>
-        </Reveal>
-      ))}
-    </div>
+    </section>
   );
 }
 

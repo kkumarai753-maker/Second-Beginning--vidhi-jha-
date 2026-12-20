@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { FileCheck2, Landmark, MapPin } from "lucide-react";
 import Image from "@/components/site/smart-image";
-import { PageHero, TeamGrid, CtaBand } from "@/components/site/blocks";
+import { PageHero, TeamSection, CtaBand } from "@/components/site/blocks";
 import { FounderSpotlight, JourneyTimeline } from "@/components/site/story";
 import { SectionHeading } from "@/components/site/section-heading";
 import { VisionMission } from "@/components/site/vision-mission";
@@ -35,6 +35,7 @@ export default async function AboutPage() {
       </section>
 
       <FounderSpotlight founder={content.founder} message={settings.directorMessage} />
+      <TeamSection team={site.team} heading={content.team} />
 
       <section className="container-page flex flex-col gap-10 py-20 sm:py-24">
         <SectionHeading eyebrow="What we stand for" title={content.visionMission.title} />
@@ -49,11 +50,6 @@ export default async function AboutPage() {
           </div>
         </section>
       )}
-
-      <section className="container-page flex flex-col gap-12 py-20 sm:py-24">
-        <SectionHeading eyebrow={content.team.eyebrow} title={content.team.title} />
-        <TeamGrid team={site.team} />
-      </section>
 
       <section className="bg-white py-20 sm:py-24">
         <div className="container-page flex flex-col gap-12">
