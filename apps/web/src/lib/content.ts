@@ -141,7 +141,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     eyebrow: "Meet our founder",
     title: "A lifetime of lifting women up",
     name: "Vidhi Jha",
-    role: "Founder & Director",
+    role: "Founder",
     photo: "/images/vidhi-jha.jpg",
     summary:
       "For over 19 years, Vidhi Jha has worked for women’s empowerment, youth and rural communities in Nagpur and beyond. Second Beginning is her vision of a shared stage where every woman can begin again — with confidence, friendship and purpose.",

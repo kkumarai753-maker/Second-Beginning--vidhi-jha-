@@ -107,6 +107,27 @@ async function main() {
     if (deepti) console.log("Deepti Wakade profile photo and bio added");
   }
 
+  // One-time update: the founder's designation is "Founder" (was "Founder & Director"). Editable in Admin → Founder, team & stories.
+  const FOUNDER_ROLE_FLAG = "founderRoleFounder2026";
+  if (!(await prisma.setting.findUnique({ where: { key: FOUNDER_ROLE_FLAG } }))) {
+    const row = await prisma.setting.findUnique({ where: { key: "content" } });
+    let changed = false;
+    if (row) {
+      try {
+        const content = JSON.parse(row.value) as { founder?: { role?: string } };
+        if (content.founder?.role === "Founder & Director") {
+          content.founder.role = "Founder";
+          await prisma.setting.update({ where: { key: "content" }, data: { value: JSON.stringify(content) } });
+          changed = true;
+        }
+      } catch {
+        // content not readable: leave it, the admin can edit it
+      }
+    }
+    await prisma.setting.create({ data: { key: FOUNDER_ROLE_FLAG, value: new Date().toISOString() } });
+    if (changed) console.log("Founder designation set to Founder");
+  }
+
   if ((await prisma.event.count()) === 0) {
     await prisma.event.createMany({
       data: [

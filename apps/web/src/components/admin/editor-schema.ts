@@ -68,7 +68,7 @@ export const EDITOR_SECTIONS: Section[] = [
       eyebrow,
       title,
       { key: "name", label: "Name", type: "text" },
-      { key: "role", label: "Role", type: "text" },
+      { key: "role", label: "Designation (e.g. Founder)", type: "text" },
       { key: "photo", label: "Photo", type: "image" },
       { key: "summary", label: "About her", type: "textarea" },
       { key: "highlights", label: "Highlights", type: "strings", itemLabel: "Highlight" },

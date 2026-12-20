@@ -16,7 +16,7 @@ const NAV_GROUPS = [
     title: "People",
     items: [
       { href: "/admin/enquiries", label: "Members & Enquiries", icon: Users },
-      { href: "/admin/team", label: "Team & Stories", icon: MessageSquareQuote },
+      { href: "/admin/team", label: "Founder, Team & Stories", icon: MessageSquareQuote },
       { href: "/admin/careers", label: "Careers & applicants", icon: Briefcase },
     ],
   },

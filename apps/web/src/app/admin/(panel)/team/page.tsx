@@ -7,7 +7,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { Input, Label, NativeSelect, Textarea } from "@/components/ui/form-controls";
 import { adminApi } from "@/lib/admin-api";
-import { ImageField } from "@/components/admin/fields";
+import { ImageField, SchemaForm } from "@/components/admin/fields";
+import { EDITOR_SECTIONS } from "@/components/admin/editor-schema";
+import { useSiteConfig } from "@/lib/use-site-config";
+import type { SiteContent } from "@/lib/content";
 
 type Member = { id: string; name: string; role: string; bio: string | null; photoUrl: string | null; order: number };
 type Story = { id: string; name: string; location: string | null; quote: string; isPublished: boolean };
@@ -258,13 +261,43 @@ function StoriesEditor() {
   );
 }
 
+/** The founder's profile ("Meet our founder" on Home and About): name, designation, photo, story, highlights and quote. */
+function FounderEditor() {
+  const { content, update, save, dirty, saving, ready } = useSiteConfig();
+  const section = EDITOR_SECTIONS.find((s) => s.key === "founder")!;
+  if (!ready || !content) return <div className="h-40 animate-pulse rounded-2xl bg-white" />;
+  const value = content.founder as unknown as Record<string, unknown>;
+  return (
+    <Card className="gap-6">
+      <div>
+        <CardTitle>Founder profile</CardTitle>
+        <CardDescription>
+          “Meet our founder” on the home and About pages. Change her name, designation (e.g. Founder), photo, story, highlights or quote, then press
+          Save.
+        </CardDescription>
+      </div>
+      <SchemaForm
+        fields={section.fields}
+        value={value}
+        onChange={(v) => update.content({ ...content, founder: v } as unknown as SiteContent)}
+      />
+      <div className="flex justify-end border-t pt-5">
+        <Button onClick={() => save(["content"])} disabled={saving || !dirty} size="lg">
+          <Save /> {saving ? "Saving…" : dirty ? "Save founder profile" : "Saved"}
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
 export default function TeamPage() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-3xl font-semibold text-primary">Team & stories</h1>
+        <h1 className="text-3xl font-semibold text-primary">Founder, team & stories</h1>
         <p className="text-muted-foreground">Changes appear on the website within a minute.</p>
       </div>
+      <FounderEditor />
       <div className="grid gap-6 xl:grid-cols-2">
         <TeamEditor />
         <StoriesEditor />
