@@ -5,7 +5,7 @@ import { KeyRound, LockKeyhole, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { Input, Label } from "@/components/ui/form-controls";
+import { Input, Label, PasswordInput } from "@/components/ui/form-controls";
 import { adminApi, ApiError } from "@/lib/admin-api";
 import { MailSettingsCard } from "@/components/admin/mail-settings";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -93,15 +93,15 @@ export default function AccountPage() {
           <form onSubmit={changePassword} className="flex flex-col gap-4">
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="current">Current password</Label>
-              <Input id="current" name="current" type="password" autoComplete="current-password" required />
+              <PasswordInput id="current" name="current" autoComplete="current-password" required />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="next">New password (at least 8 characters)</Label>
-              <Input id="next" name="next" type="password" autoComplete="new-password" minLength={8} required />
+              <PasswordInput id="next" name="next" autoComplete="new-password" minLength={8} required />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="confirm">Type the new password again</Label>
-              <Input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} required />
+              <PasswordInput id="confirm" name="confirm" autoComplete="new-password" minLength={8} required />
             </div>
             <div>
               <Button type="submit">Change password</Button>

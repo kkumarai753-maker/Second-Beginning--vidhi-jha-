@@ -5,7 +5,7 @@ import { CheckCircle2, ExternalLink, Mail, Send, Unplug } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
-import { Input, Label } from "@/components/ui/form-controls";
+import { Input, Label, PasswordInput } from "@/components/ui/form-controls";
 import { adminApi, ApiError } from "@/lib/admin-api";
 
 type MailInfo = { configured: boolean; source: "env" | "admin" | null; host: string; port: number; user: string; fromName: string };
@@ -112,7 +112,7 @@ export function MailSettingsCard({ defaultEmail }: { defaultEmail?: string }) {
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="mail-pass">App password {info?.configured && <span className="font-normal text-muted-foreground">(leave empty to keep the saved one)</span>}</Label>
-              <Input id="mail-pass" name="pass" type="password" autoComplete="new-password" placeholder="xxxx xxxx xxxx xxxx" required={!info?.configured} />
+              <PasswordInput id="mail-pass" name="pass" autoComplete="new-password" placeholder="xxxx xxxx xxxx xxxx" required={!info?.configured} />
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="mail-from">Sender name</Label>

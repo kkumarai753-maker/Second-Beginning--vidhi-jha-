@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { FieldError, Input, Label } from "@/components/ui/form-controls";
+import { FieldError, Input, Label, PasswordInput } from "@/components/ui/form-controls";
 import { adminApi, ApiError } from "@/lib/admin-api";
 
 function LoginForm() {
@@ -49,7 +49,7 @@ function LoginForm() {
             Forgot password?
           </Link>
         </div>
-        <Input id="password" name="password" type="password" autoComplete="current-password" required />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required />
       </div>
       <FieldError>{error}</FieldError>
       {params.get("reset") === "1" && !error && (
