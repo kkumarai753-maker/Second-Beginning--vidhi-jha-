@@ -88,7 +88,7 @@ const FALLBACK_RAW: RawSiteData = {
       ["Dr. Harsha Jhariya", "/images/team/harsha-jharia.jpg", "Chief Administrative Officer, Women’s Education Society, L.A.D. College for Women, Nagpur. Woman of the Year 2023."],
       ["Mrs. Vandana Vyas", "/images/team/vandana-vyas.jpg", "Award-winning dancer and social worker — titles include Mrs. Khoobsurat and Shrimati Nagpur."],
       ["Mrs. Nikita Bagdi", "/images/team/nikita-bagdi.jpg", "Director, Bagdi Builders & Developers, and Past President, Pragati Rajasthani Mahila Mandal."],
-      ["Mrs. Deepti Wakade", null, null],
+      ["Mrs. Deepti Wakade", "/images/team/deepti-wakade.jpg", "Founder & CEO of Nivi Creations — fashion educator, academic administrator and women empowerment advocate with 15+ years in fashion education and entrepreneurship. G100 Nagpur City Chairperson and WICCI National Council Leader; honoured with the Dr. A.P.J. Abdul Kalam Award (2022) and the Mother Teresa Nari Samman (2024)."],
     ] as const).map(([name, photoUrl, bio], i) => ({ id: `c${i}`, name, role: "Core Committee", bio, photoUrl, order: 1 + i })),
     ...["Dr. Preeti Sawarkar", "Mrs. Puja Jham", "Mrs. Shalu Mishra", "Bhavana Jain", "Meena Gupta", "Dr. Swati Giri", "Neeta Nayak", "Alka Tote", "Aarti Bhoyar"].map((name, i) => ({
       id: `e${i}`,

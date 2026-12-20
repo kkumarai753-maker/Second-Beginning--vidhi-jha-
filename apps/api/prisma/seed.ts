@@ -84,6 +84,29 @@ async function main() {
     if (founder.length) console.log(`Founder removed from Core Committee cards; ${rest.length} core committee members`);
   }
 
+  // One-time update: photo and bio for Mrs. Deepti Wakade (from her profile poster). Fills only empty fields.
+  const DEEPTI_FLAG = "teamDeeptiProfile2026";
+  if (!(await prisma.setting.findUnique({ where: { key: DEEPTI_FLAG } }))) {
+    const deepti = await prisma.teamMember.findFirst({ where: { name: { contains: "Deepti", mode: "insensitive" } } });
+    await prisma.$transaction([
+      ...(deepti
+        ? [
+            prisma.teamMember.update({
+              where: { id: deepti.id },
+              data: {
+                photoUrl: deepti.photoUrl || "/images/team/deepti-wakade.jpg",
+                bio:
+                  deepti.bio ||
+                  "Founder & CEO of Nivi Creations — fashion educator, academic administrator and women empowerment advocate with 15+ years in fashion education and entrepreneurship. G100 Nagpur City Chairperson and WICCI National Council Leader; honoured with the Dr. A.P.J. Abdul Kalam Award (2022) and the Mother Teresa Nari Samman (2024).",
+              },
+            }),
+          ]
+        : []),
+      prisma.setting.create({ data: { key: DEEPTI_FLAG, value: new Date().toISOString() } }),
+    ]);
+    if (deepti) console.log("Deepti Wakade profile photo and bio added");
+  }
+
   if ((await prisma.event.count()) === 0) {
     await prisma.event.createMany({
       data: [
