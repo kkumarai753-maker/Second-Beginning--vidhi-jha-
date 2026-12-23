@@ -79,7 +79,11 @@ export function SiteFooter({ settings, content }: { settings: Settings; content:
           <p>
             © {new Date().getFullYear()} {ORG.legalName}. All rights reserved.
           </p>
-          <p>{content.footer.note}</p>
+          {/* right padding keeps the credit clear of the floating WhatsApp / call buttons */}
+          <p className="pr-20 sm:pr-24">
+            {content.footer.note && <>{content.footer.note} · </>}
+            Developed by <span className="font-semibold text-lavender-100">Sunrise Tech Origin</span>
+          </p>
         </div>
       </div>
     </footer>

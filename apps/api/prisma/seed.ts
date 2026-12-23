@@ -97,7 +97,7 @@ async function main() {
                 photoUrl: deepti.photoUrl || "/images/team/deepti-wakade.jpg",
                 bio:
                   deepti.bio ||
-                  "Founder & CEO of Nivi Creations — fashion educator, academic administrator and women empowerment advocate with 15+ years in fashion education and entrepreneurship. G100 Nagpur City Chairperson and WICCI National Council Leader; honoured with the Dr. A.P.J. Abdul Kalam Award (2022) and the Mother Teresa Nari Samman (2024).",
+                  "Founder & CEO of Nivi Creations, fashion educator and women empowerment advocate; G100 Nagpur City Chairperson.",
               },
             }),
           ]
@@ -126,6 +126,16 @@ async function main() {
     }
     await prisma.setting.create({ data: { key: FOUNDER_ROLE_FLAG, value: new Date().toISOString() } });
     if (changed) console.log("Founder designation set to Founder");
+  }
+
+  // One-time update: shorter bio for Mrs. Deepti Wakade, so her card matches the others. Only replaces the earlier long text.
+  const DEEPTI_SHORT_FLAG = "teamDeeptiShortBio2026";
+  if (!(await prisma.setting.findUnique({ where: { key: DEEPTI_SHORT_FLAG } }))) {
+    const longBio =
+      "Founder & CEO of Nivi Creations — fashion educator, academic administrator and women empowerment advocate with 15+ years in fashion education and entrepreneurship. G100 Nagpur City Chairperson and WICCI National Council Leader; honoured with the Dr. A.P.J. Abdul Kalam Award (2022) and the Mother Teresa Nari Samman (2024).";
+    const res = await prisma.teamMember.updateMany({ where: { bio: longBio }, data: { bio: "Founder & CEO of Nivi Creations, fashion educator and women empowerment advocate; G100 Nagpur City Chairperson." } });
+    await prisma.setting.create({ data: { key: DEEPTI_SHORT_FLAG, value: new Date().toISOString() } });
+    if (res.count) console.log("Deepti Wakade bio shortened");
   }
 
   if ((await prisma.event.count()) === 0) {
