@@ -31,13 +31,13 @@ export function Logo({
     if (variant === "stacked")
       return (
         <Link href="/" aria-label={`${brand.name} — home`} className={cn("block w-fit rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", className)}>
-          <img src={light ? "/brand/sb-logo-white.svg" : "/brand/sb-logo.svg"} alt={brand.name} width={309} height={262} className={cn("h-auto w-52 sm:w-60", shadow)} />
+          <img src={light ? "/brand/sb-logo-white.svg" : "/brand/sb-logo.svg"} alt={brand.name} width={289} height={335} className={cn("h-auto w-44 sm:w-52", shadow)} />
         </Link>
       );
     return (
       <Link href="/" aria-label={`${brand.name} — home`} className={cn("flex items-center gap-2.5 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 sm:gap-3", className)}>
-        <img src={light ? "/brand/sb-mark-white.svg" : "/brand/sb-mark.svg"} alt="" width={211} height={164} className={cn("h-11 w-auto shrink-0 sm:h-[3.25rem]", shadow)} />
-        <img src={light ? "/brand/sb-wordmark-white.svg" : "/brand/sb-wordmark.svg"} alt={brand.name} width={289} height={68} className={cn("h-8 w-auto min-w-0 sm:h-10", shadow)} />
+        <img src={light ? "/brand/sb-mark-white.svg" : "/brand/sb-mark.svg"} alt="" width={287} height={225} className={cn("h-12 w-auto shrink-0 sm:h-14", shadow)} />
+        <img src={light ? "/brand/sb-wordmark-white.svg" : "/brand/sb-wordmark.svg"} alt={brand.name} width={289} height={80} className={cn("h-8 w-auto min-w-0 sm:h-10", shadow)} />
       </Link>
     );
   }
@@ -46,7 +46,7 @@ export function Logo({
   return (
     <Link href="/" className={cn("flex items-center gap-3 rounded-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", className)}>
       {isBrandMark(brand.logoUrl) ? (
-        <img src={light ? "/brand/sb-mark-white.svg" : "/brand/sb-mark.svg"} alt="" width={211} height={164} className={cn("h-11 w-auto shrink-0 sm:h-[3.25rem]", shadow)} />
+        <img src={light ? "/brand/sb-mark-white.svg" : "/brand/sb-mark.svg"} alt="" width={287} height={225} className={cn("h-11 w-auto shrink-0 sm:h-[3.25rem]", shadow)} />
       ) : (
         <span className="relative grid size-12 shrink-0 place-items-center rounded-full bg-white shadow-[0_4px_16px_-4px_rgba(0,0,0,0.28)] ring-1 ring-black/5 sm:size-14">
           <Image src={brand.logoUrl} alt="" width={52} height={52} priority className="max-h-[85%] w-auto object-contain" />

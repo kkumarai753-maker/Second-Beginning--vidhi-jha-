@@ -19,7 +19,8 @@ export function SiteFooter({ settings, content }: { settings: Settings; content:
           <Logo brand={brand} tone="light" variant="stacked" />
           <p className="max-w-sm text-lavender-100/85">{brand.about}</p>
           {brand.motto && <p className="font-serif text-lg text-lavender-300">{brand.motto}</p>}
-          <p className="font-serif text-xl text-white italic">“{brand.hinglish}”</p>
+          {/* the official logo already carries the tagline; show it only with a custom logo */}
+          {brand.logoUrl && !brand.logoUrl.startsWith("/brand/") && brand.hinglish && <p className="font-serif text-xl text-white italic">“{brand.hinglish}”</p>}
           <div className="flex flex-col gap-3 pt-1">
             <p className="font-bold text-white">Follow us</p>
             <SocialIcons settings={settings} />
