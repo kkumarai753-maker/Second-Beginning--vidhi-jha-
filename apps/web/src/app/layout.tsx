@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     template: "%s · Second Beginning",
   },
   description:
-    "Second Beginning Welfare Foundation is a vibrant community for women aged 50+ in Nagpur to connect, learn, inspire and celebrate life together.",
+    "Second Beginning is a women-led social empowerment initiative in Nagpur, Maharashtra, for women aged 50+. Every woman deserves the opportunity to rediscover herself, pursue her dreams and celebrate life at every age.",
   openGraph: {
     title: "Second Beginning — Your best chapter begins here",
     description: "A community for women 50+ in Nagpur. Connect · Learn · Inspire · Celebrate.",

@@ -251,7 +251,7 @@ export function CtaBand({ whatsappNumber, cta }: { whatsappNumber: string; cta: 
   );
 }
 
-export function PageHero({ eyebrow, title, text, image }: { eyebrow: string; title: string; text?: string; image?: string }) {
+export function PageHero({ eyebrow, title, text, motto, image }: { eyebrow: string; title: string; text?: string; motto?: string; image?: string }) {
   return (
     <section className="relative overflow-hidden bg-lavender-50">
       <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 size-96 rounded-full bg-lavender-200/70 blur-3xl" />
@@ -260,6 +260,7 @@ export function PageHero({ eyebrow, title, text, image }: { eyebrow: string; tit
           <p className="eyebrow text-forest-800">{eyebrow}</p>
           <h1 className="text-5xl leading-[1.06] font-semibold text-primary sm:text-6xl">{title}</h1>
           {text && <p className="max-w-2xl text-xl text-muted-foreground">{text}</p>}
+          {motto && <p className="font-serif text-2xl text-forest-800">{motto}</p>}
         </Reveal>
         {image && (
           <Reveal delay={0.1} className="relative hidden aspect-[5/4] overflow-hidden rounded-t-[10rem] rounded-b-3xl lg:block">

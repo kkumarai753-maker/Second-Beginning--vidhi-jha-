@@ -18,6 +18,7 @@ export function SiteFooter({ settings, content }: { settings: Settings; content:
         <div className="flex flex-col gap-5">
           <Logo brand={brand} tone="light" variant="stacked" />
           <p className="max-w-sm text-lavender-100/85">{brand.about}</p>
+          {brand.motto && <p className="font-serif text-lg text-lavender-300">{brand.motto}</p>}
           <p className="font-serif text-xl text-white italic">“{brand.hinglish}”</p>
           <div className="flex flex-col gap-3 pt-1">
             <p className="font-bold text-white">Follow us</p>

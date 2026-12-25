@@ -10,7 +10,7 @@ export default async function GalleryPage() {
   const site = await getSite();
   return (
     <>
-      <PageHero eyebrow="Gallery" title={site.content.gallerySection.title} text="Tap any photo to see it larger." />
+      <PageHero eyebrow="Gallery" title={site.content.gallerySection.title} text="Tap any photo or video to see it larger." />
       <section className="container-page py-24">
         <Gallery images={site.gallery} layout="grid" />
       </section>

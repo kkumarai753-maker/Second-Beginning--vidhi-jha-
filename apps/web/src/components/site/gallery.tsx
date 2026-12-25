@@ -3,9 +3,12 @@
 import * as React from "react";
 import Image from "@/components/site/smart-image";
 import { AnimatePresence, motion } from "motion/react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { GalleryImage } from "@/lib/api";
+
+/** Gallery items can be photos or videos (.mp4 / .webm / .mov links). */
+export const isVideo = (url: string) => /\.(mp4|webm|mov)(?:[?#]|$)/i.test(url);
 
 export function Gallery({ images, layout = "mosaic" }: { images: GalleryImage[]; layout?: "mosaic" | "grid" }) {
   const [open, setOpen] = React.useState<number | null>(null);
@@ -45,7 +48,25 @@ export function Gallery({ images, layout = "mosaic" }: { images: GalleryImage[];
               layout === "mosaic" && i === 3 && "col-span-2",
             )}
           >
-            <Image src={img.url} alt={img.caption} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+            {isVideo(img.url) ? (
+              <>
+                <video
+                  src={img.url}
+                  muted
+                  loop
+                  autoPlay
+                  playsInline
+                  preload="metadata"
+                  aria-label={img.caption}
+                  className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105"
+                />
+                <span aria-hidden className="absolute top-3 right-3 grid size-10 place-items-center rounded-full bg-white/90 text-primary shadow">
+                  <Play className="size-4 fill-current" />
+                </span>
+              </>
+            ) : (
+              <Image src={img.url} alt={img.caption} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+            )}
             <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-plum-950/80 to-transparent p-4 pt-12 font-bold text-white">{img.caption}</span>
           </motion.button>
         ))}
@@ -71,7 +92,11 @@ export function Gallery({ images, layout = "mosaic" }: { images: GalleryImage[];
               onClick={(e) => e.stopPropagation()}
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl">
-                <Image src={images[open].url} alt={images[open].caption} fill sizes="90vw" className="object-contain" />
+                {isVideo(images[open].url) ? (
+                  <video src={images[open].url} controls autoPlay playsInline className="absolute inset-0 size-full bg-black object-contain" />
+                ) : (
+                  <Image src={images[open].url} alt={images[open].caption} fill sizes="90vw" className="object-contain" />
+                )}
               </div>
               <figcaption className="text-center text-lg font-bold text-white">{images[open].caption}</figcaption>
             </motion.figure>

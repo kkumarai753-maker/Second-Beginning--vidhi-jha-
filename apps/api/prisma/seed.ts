@@ -138,6 +138,118 @@ async function main() {
     if (res.count) console.log("Deepti Wakade bio shortened");
   }
 
+  // One-time update: About Us and organisation description replaced with the text the client sent (Dec 2026).
+  // Only these fields are overwritten; photos and every other section keep what was saved. All of it stays editable in Admin → Website editor.
+  const CLIENT_ABOUT_FLAG = "aboutClientCopy2026";
+  if (!(await prisma.setting.findUnique({ where: { key: CLIENT_ABOUT_FLAG } }))) {
+    const patch: Record<string, Record<string, unknown>> = {
+    "brand": {
+      "about": "Second Beginning is a women-led social empowerment initiative based in Nagpur, Maharashtra, created with a powerful belief: every woman deserves the opportunity to rediscover herself, pursue her dreams and celebrate life at every age.",
+      "motto": "नई सोच • नई पहचान • नई उड़ान"
+    },
+    "hero": {
+      "text": "Life after 50 is not an ending. It’s a new beginning. Every woman deserves the opportunity to rediscover herself, pursue her dreams and celebrate life at every age."
+    },
+    "welcome": {
+      "title": "Life after 50 is not an ending. It’s a new beginning.",
+      "text": "Second Beginning believes that a woman’s life does not stop after fulfilling her responsibilities towards her family, children and society. After years of dedicating themselves to others, women deserve an opportunity to rediscover their own identity.\n\nनई सोच • नई पहचान • नई उड़ान\nAge is just a number. Every woman deserves a new beginning."
+    },
+    "founder": {
+      "eyebrow": "Our founder",
+      "title": "Mrs. Vidhi Jha",
+      "summary": "Second Beginning is founded on the vision and initiative of Mrs. Vidhi Jha, who believes that every woman deserves recognition, companionship, opportunities and a platform to rediscover her individuality.\n\nHer vision is to create more than a community — a supportive ecosystem where women inspire women, celebrate achievements, share knowledge and move forward together.\n\nThrough Second Beginning, she aims to transform the perception of life after 50 from a phase of slowing down into an exciting opportunity for growth, contribution and new possibilities."
+    },
+    "visionMission": {
+      "vision": "To create an inclusive, vibrant and empowering community where women can live their second innings with dignity, confidence, independence and purpose.",
+      "visionText": "We envision a society where women are not defined by their age, but recognised for their wisdom, capabilities, experiences and limitless potential.",
+      "missionText": "To empower women through meaningful opportunities, lifelong learning, social engagement, health awareness, financial literacy, entrepreneurship and community participation.\n\nWe aim to build a supportive environment where women connect, inspire one another, discover new possibilities and continue contributing meaningfully to society.",
+      "mission": []
+    },
+    "about": {
+      "heroTitle": "Life after 50 is not an ending. It’s a new beginning.",
+      "storyTitle": "Who we are",
+      "story": "Founded by Mrs. Vidhi Jha, Second Beginning was launched on 2 August 2026 with a vision to bring women aged 50 and above together on a common platform of friendship, learning, confidence, independence and personal growth.\n\nWe recognise that after years of dedicating themselves to family, relationships and responsibilities, many women reach a stage in life when they deserve to rediscover their own identity, interests, ambitions and aspirations.\n\nSecond Beginning is that platform — a place where age is never a limitation, experience is celebrated as strength, and every woman is encouraged to write a new chapter of her life.",
+      "whatWeDoEyebrow": "Second Beginning",
+      "whatWeDoTitle": "What we do",
+      "whatWeDo": [
+        {
+          "title": "Social Connection & Friendship",
+          "text": "Creating opportunities for women to build meaningful friendships, share experiences, overcome isolation and develop a strong support network.",
+          "icon": "heart-handshake"
+        },
+        {
+          "title": "Health & Wellness",
+          "text": "Promoting physical fitness, mental well-being, emotional health, healthy ageing and awareness through expert sessions and wellness activities.",
+          "icon": "heart-pulse"
+        },
+        {
+          "title": "Learning & Personal Development",
+          "text": "Encouraging lifelong learning, personality development, communication skills, digital awareness and new experiences.",
+          "icon": "graduation-cap"
+        },
+        {
+          "title": "Entrepreneurship & Financial Independence",
+          "text": "Supporting women entrepreneurs, aspiring business owners and professionals through networking, business opportunities, financial awareness and collaborative initiatives.",
+          "icon": "briefcase"
+        },
+        {
+          "title": "Talent, Culture & Creativity",
+          "text": "Providing platforms to celebrate individual talents through fashion shows, competitions, cultural programmes, creative activities and entertainment.",
+          "icon": "palette"
+        },
+        {
+          "title": "Travel, Recreation & Celebration",
+          "text": "Organising social gatherings, excursions, celebrations and recreational activities that bring happiness, confidence and togetherness.",
+          "icon": "tree-palm"
+        },
+        {
+          "title": "Community Development & Social Impact",
+          "text": "Extending our efforts beyond our members through inclusive initiatives, awareness programmes, skill development and opportunities that contribute to women’s empowerment and society.",
+          "icon": "hand-heart"
+        }
+      ],
+      "beliefTitle": "50 is not a full stop. It is a new chapter.",
+      "belief": "A woman can learn again, earn again, dream again, build friendships again, start a business, discover a talent and find a new purpose at any stage of life.",
+      "beliefQuote": "We don’t just encourage women to grow older gracefully; we encourage them to grow stronger, happier, healthier and more confidently.",
+      "identityTitle": "Our identity",
+      "identity": "Second Beginning is a registered not-for-profit initiative working towards women’s development and empowerment, with its foundation in Nagpur, Maharashtra. We believe in collective strength, meaningful relationships, equal opportunities and positive social change.",
+      "joinTitle": "Join the movement",
+      "joinText": "Whether you wish to make new friends, learn something new, explore entrepreneurship, showcase your talent, travel, improve your well-being or simply rediscover yourself, Second Beginning welcomes you.\n\nBecause your dreams don’t retire. Your identity doesn’t fade. And your best chapter may still be waiting to begin.",
+      "closing": [
+        "A Community of Women. A Celebration of Life. A Movement of Empowerment.",
+        "Together We Connect. Together We Grow. Together We Shine."
+      ]
+    }
+  };
+    const row = await prisma.setting.findUnique({ where: { key: "content" } });
+    if (row) {
+      try {
+        const content = JSON.parse(row.value) as Record<string, Record<string, unknown> | undefined>;
+        for (const [section, fields] of Object.entries(patch)) {
+          // A section that was never saved already shows the new defaults.
+          if (content[section] && typeof content[section] === "object") content[section] = { ...content[section], ...fields };
+        }
+        await prisma.setting.update({ where: { key: "content" }, data: { value: JSON.stringify(content) } });
+        console.log("About Us text updated from the client's copy");
+      } catch {
+        // content not readable: leave it, the admin can edit it
+      }
+    }
+    await prisma.setting.create({ data: { key: CLIENT_ABOUT_FLAG, value: new Date().toISOString() } });
+  }
+
+  // One-time update: the Cooking Competition video the client sent goes first in the gallery.
+  const COOKING_VIDEO_FLAG = "galleryCookingVideo2026";
+  if (!(await prisma.setting.findUnique({ where: { key: COOKING_VIDEO_FLAG } }))) {
+    const url = "/videos/cooking-competition-2026.mp4";
+    if (!(await prisma.galleryImage.findFirst({ where: { url } }))) {
+      const first = await prisma.galleryImage.aggregate({ _min: { order: true } });
+      await prisma.galleryImage.create({ data: { url, caption: "Cooking Competition of Nagpur 2026", order: (first._min.order ?? 1) - 1 } });
+      console.log("Cooking Competition video added to the gallery");
+    }
+    await prisma.setting.create({ data: { key: COOKING_VIDEO_FLAG, value: new Date().toISOString() } });
+  }
+
   if ((await prisma.event.count()) === 0) {
     await prisma.event.createMany({
       data: [

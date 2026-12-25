@@ -71,7 +71,7 @@ const SECTIONS: Record<string, (site: SiteData) => React.ReactNode> = {
   visionMission: ({ content: { visionMission } }) => (
     <section className="container-page flex flex-col gap-10 py-20 sm:py-24">
       <SectionHeading eyebrow="What we stand for" title={visionMission.title} />
-      <VisionMission vision={visionMission.vision} mission={visionMission.mission} />
+      <VisionMission vision={visionMission.vision} visionText={visionMission.visionText} missionText={visionMission.missionText} mission={visionMission.mission} />
     </section>
   ),
 

@@ -5,7 +5,7 @@ import { Eye, Target } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 
-export function VisionMission({ vision, mission }: { vision: string; mission: string[] }) {
+export function VisionMission({ vision, visionText, missionText, mission }: { vision: string; visionText?: string; missionText?: string; mission: string[] }) {
   return (
     <Tabs defaultValue="vision" className="items-center">
       <TabsList aria-label="Vision and mission">
@@ -24,8 +24,23 @@ export function VisionMission({ vision, mission }: { vision: string; mission: st
         >
           “{vision}”
         </motion.blockquote>
+        {visionText && <p className="mx-auto mt-6 max-w-3xl text-center text-lg text-muted-foreground">{visionText}</p>}
       </TabsContent>
-      <TabsContent value="mission" className="w-full">
+      <TabsContent value="mission" className="flex w-full flex-col gap-8">
+        {missionText && (
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mx-auto flex max-w-4xl flex-col gap-5 text-center"
+          >
+            {missionText.split(/\n\s*\n/).map((para, i) => (
+              <p key={i} className={i === 0 ? "font-serif text-2xl leading-snug text-primary sm:text-3xl" : "text-lg text-muted-foreground"}>
+                {para}
+              </p>
+            ))}
+          </motion.div>
+        )}
+        {mission.length > 0 && (
         <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
           {mission.map((m, i) => (
             <motion.li
@@ -40,6 +55,7 @@ export function VisionMission({ vision, mission }: { vision: string; mission: st
             </motion.li>
           ))}
         </ol>
+        )}
       </TabsContent>
     </Tabs>
   );

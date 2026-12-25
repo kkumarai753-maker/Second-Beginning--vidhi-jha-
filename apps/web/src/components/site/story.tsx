@@ -29,7 +29,7 @@ export function FounderSpotlight({ founder: FOUNDER, message }: { founder: SiteC
             <span aria-hidden className="h-px w-8 bg-forest-800" /> {FOUNDER.eyebrow}
           </p>
           <h2 className="text-4xl leading-[1.12] font-semibold text-primary sm:text-5xl">{FOUNDER.title}</h2>
-          <p className="text-lg text-muted-foreground">{FOUNDER.summary}</p>
+          <p className="text-lg whitespace-pre-line text-muted-foreground">{FOUNDER.summary}</p>
           {message && (
             <blockquote className="rounded-2xl bg-lavender-50 p-6 font-serif text-xl text-primary" style={{ whiteSpace: "pre-line" }}>
               {message}

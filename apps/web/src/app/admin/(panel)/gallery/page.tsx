@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowLeft, ArrowRight, ImagePlus, Images, Loader2, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, ArrowRight, Film, ImagePlus, Images, Loader2, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/form-controls";
 import { MediaPicker } from "@/components/admin/fields";
 import { adminApi } from "@/lib/admin-api";
 import { uploadImage } from "@/lib/upload";
+import { isVideo } from "@/components/site/gallery";
 
 type G = { id: string; url: string; caption: string; order: number };
 
@@ -44,6 +45,20 @@ export default function GalleryAdminPage() {
     }
   }
 
+  async function addVideo() {
+    const url = window.prompt("Paste the video link (.mp4), e.g. /videos/my-event.mp4 or https://…/video.mp4")?.trim();
+    if (!url) return;
+    if (!isVideo(url)) return void toast.error("Please use a direct .mp4, .webm or .mov link.");
+    const caption = window.prompt("Caption for this video", "")?.trim() ?? "";
+    try {
+      await addUrl(url, caption);
+      toast.success("Video added");
+      load();
+    } catch (err) {
+      toast.error((err as Error).message);
+    }
+  }
+
   async function saveCaption(g: G, caption: string) {
     if (caption === g.caption) return;
     await adminApi(`/gallery/${g.id}`, { method: "PATCH", json: { caption } }).catch((e) => toast.error(e.message));
@@ -62,7 +77,7 @@ export default function GalleryAdminPage() {
   }
 
   async function remove(g: G) {
-    if (!window.confirm("Remove this photo from the gallery?")) return;
+    if (!window.confirm(isVideo(g.url) ? "Remove this video from the gallery?" : "Remove this photo from the gallery?")) return;
     await adminApi(`/gallery/${g.id}`, { method: "DELETE" }).catch((e) => toast.error(e.message));
     load();
   }
@@ -72,12 +87,15 @@ export default function GalleryAdminPage() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold text-primary">Gallery</h1>
-          <p className="text-muted-foreground">Add event photos — select many at once. The first 4 also appear on the home page.</p>
+          <p className="text-muted-foreground">Add event photos (select many at once) or videos. The first 4 also appear on the home page.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <input ref={fileRef} type="file" accept="image/*" multiple className="hidden" onChange={onFiles} />
           <Button variant="outline" onClick={() => setPicker(true)}>
             <Images /> Choose existing
+          </Button>
+          <Button variant="outline" onClick={addVideo}>
+            <Film /> Add video
           </Button>
           <Button onClick={() => fileRef.current?.click()} disabled={!!busy}>
             {busy ? <Loader2 className="animate-spin" /> : <Upload />} {busy || "Upload photos"}
@@ -96,8 +114,12 @@ export default function GalleryAdminPage() {
         {items?.map((g, i) => (
           <Card key={g.id} className="gap-3 p-3">
             <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-lavender-100">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={g.url} alt={g.caption} className="size-full object-cover" loading="lazy" />
+              {isVideo(g.url) ? (
+                <video src={g.url} muted playsInline preload="metadata" controls className="size-full object-cover" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={g.url} alt={g.caption} className="size-full object-cover" loading="lazy" />
+              )}
               <span className="absolute top-2 left-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-extrabold">{i + 1}</span>
             </div>
             <Input defaultValue={g.caption} onBlur={(e) => saveCaption(g, e.target.value)} placeholder="Caption" aria-label="Caption" className="h-10" />
