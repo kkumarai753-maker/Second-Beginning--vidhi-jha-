@@ -96,7 +96,7 @@ export default async function AboutPage() {
 
       <section className="bg-white py-20 sm:py-24">
         <div className="container-page flex flex-col gap-12">
-          <SectionHeading eyebrow={about.identityTitle || "Transparency"} title="Registered & recognised" text={about.identity || `${ORG.legalName} is a registered not-for-profit company.`} />
+          <SectionHeading eyebrow={about.identityTitle || "Transparency"} title="Registered & recognised" text={about.identity || `${ORG.legalName} is a registered non-profit organisation.`} />
           <div className="grid gap-5 md:grid-cols-3">
             {[
               { icon: Landmark, title: "Section 8 Company", text: `Incorporated on ${ORG.incorporated} under the Companies Act, 2013 (Ministry of Corporate Affairs).`, value: `CIN: ${settings.cin}` },

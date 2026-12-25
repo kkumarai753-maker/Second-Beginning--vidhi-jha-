@@ -212,7 +212,7 @@ async function main() {
       "belief": "A woman can learn again, earn again, dream again, build friendships again, start a business, discover a talent and find a new purpose at any stage of life.",
       "beliefQuote": "We don’t just encourage women to grow older gracefully; we encourage them to grow stronger, happier, healthier and more confidently.",
       "identityTitle": "Our identity",
-      "identity": "Second Beginning is a registered not-for-profit initiative working towards women’s development and empowerment, with its foundation in Nagpur, Maharashtra. We believe in collective strength, meaningful relationships, equal opportunities and positive social change.",
+      "identity": "Second Beginning is a registered non-profit organisation working towards women’s development and empowerment, with its foundation in Nagpur, Maharashtra. We believe in collective strength, meaningful relationships, equal opportunities and positive social change.",
       "joinTitle": "Join the movement",
       "joinText": "Whether you wish to make new friends, learn something new, explore entrepreneurship, showcase your talent, travel, improve your well-being or simply rediscover yourself, Second Beginning welcomes you.\n\nBecause your dreams don’t retire. Your identity doesn’t fade. And your best chapter may still be waiting to begin.",
       "closing": [
@@ -272,6 +272,31 @@ async function main() {
       }
     }
     await prisma.setting.create({ data: { key: WELCOME_PHOTO_FLAG, value: new Date().toISOString() } });
+  }
+
+  // One-time update: say "non-profit organisation" everywhere (client's wording) and drop the three welcome badges.
+  const NON_PROFIT_FLAG = "wordingNonProfit2026";
+  if (!(await prisma.setting.findUnique({ where: { key: NON_PROFIT_FLAG } }))) {
+    const reword = (t: string) =>
+      t
+        .replace(/not[-\s]for[-\s]profit (initiative|company|organi[sz]ation)/gi, "non-profit organisation")
+        .replace(/\(not[-\s]for[-\s]profit\)/gi, "(non-profit organisation)")
+        .replace(/not[-\s]for[-\s]profit/gi, "non-profit");
+    for (const row of await prisma.setting.findMany()) {
+      let value = reword(row.value);
+      if (row.key === "content") {
+        try {
+          const content = JSON.parse(value) as { welcome?: { badges?: string[] } };
+          if (content.welcome) content.welcome.badges = [];
+          value = JSON.stringify(content);
+        } catch {
+          // content not readable: keep the reworded text only
+        }
+      }
+      if (value !== row.value) await prisma.setting.update({ where: { key: row.key }, data: { value } });
+    }
+    await prisma.setting.create({ data: { key: NON_PROFIT_FLAG, value: new Date().toISOString() } });
+    console.log("Wording set to non-profit organisation; welcome badges removed");
   }
 
   if ((await prisma.event.count()) === 0) {

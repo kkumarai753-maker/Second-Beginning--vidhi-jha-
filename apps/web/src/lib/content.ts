@@ -153,7 +153,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     text: "Second Beginning believes that a woman’s life does not stop after fulfilling her responsibilities towards her family, children and society. After years of dedicating themselves to others, women deserve an opportunity to rediscover their own identity.\n\nनई सोच • नई पहचान • नई उड़ान\nAge is just a number. Every woman deserves a new beginning.",
     image: "/images/group-ips-felicitation.jpg",
     smallImage: "/images/lamp-lighting-felicitation.jpg",
-    badges: ["Launched 2 August 2026", "Section 8 not-for-profit", "NGO DARPAN registered"],
+    badges: [],
   },
   founder: {
     eyebrow: "Our founder",
@@ -360,7 +360,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     beliefQuote: "We don’t just encourage women to grow older gracefully; we encourage them to grow stronger, happier, healthier and more confidently.",
     identityTitle: "Our identity",
     identity:
-      "Second Beginning is a registered not-for-profit initiative working towards women’s development and empowerment, with its foundation in Nagpur, Maharashtra. We believe in collective strength, meaningful relationships, equal opportunities and positive social change.",
+      "Second Beginning is a registered non-profit organisation working towards women’s development and empowerment, with its foundation in Nagpur, Maharashtra. We believe in collective strength, meaningful relationships, equal opportunities and positive social change.",
     joinTitle: "Join the movement",
     joinText:
       "Whether you wish to make new friends, learn something new, explore entrepreneurship, showcase your talent, travel, improve your well-being or simply rediscover yourself, Second Beginning welcomes you.\n\nBecause your dreams don’t retire. Your identity doesn’t fade. And your best chapter may still be waiting to begin.",

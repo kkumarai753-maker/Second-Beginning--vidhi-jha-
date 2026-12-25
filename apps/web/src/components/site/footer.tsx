@@ -65,7 +65,7 @@ export function SiteFooter({ settings, content }: { settings: Settings; content:
 
         <div className="flex flex-col gap-3">
           <p className="font-bold text-white">Registration</p>
-          <p>Registered under Section 8 of the Companies Act, 2013 (not-for-profit)</p>
+          <p>Registered under Section 8 of the Companies Act, 2013 (non-profit organisation)</p>
           <p>
             CIN: <span className="font-semibold text-white">{settings.cin}</span>
           </p>
