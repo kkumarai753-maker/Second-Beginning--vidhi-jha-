@@ -22,12 +22,12 @@ const SECTIONS: Record<string, (site: SiteData) => React.ReactNode> = {
 
   welcome: ({ content: { welcome } }) => (
     <section className="container-page grid items-center gap-14 py-20 sm:py-24 lg:grid-cols-2">
-      <Reveal className="relative pb-8 sm:pb-0">
-        <div className="relative aspect-[3/2] overflow-hidden rounded-3xl bg-lavender-100">
+      <Reveal className="relative pb-20 sm:pb-28">
+        <div className="relative aspect-[2/1] overflow-hidden rounded-3xl bg-lavender-100">
           {welcome.image && <Image src={welcome.image} alt="" fill sizes="(min-width:1024px) 560px, 100vw" className="object-cover" />}
         </div>
         {welcome.smallImage && (
-          <div className="absolute -right-2 -bottom-2 w-44 overflow-hidden rounded-2xl border-[6px] border-background shadow-xl sm:-right-4 sm:-bottom-10 sm:w-60">
+          <div className="absolute right-2 bottom-0 w-44 overflow-hidden rounded-2xl border-[6px] border-background shadow-xl sm:-right-4 sm:w-60">
             <div className="relative aspect-[16/10]">
               <Image src={welcome.smallImage} alt="" fill sizes="240px" className="object-cover" />
             </div>

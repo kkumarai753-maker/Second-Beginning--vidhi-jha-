@@ -250,6 +250,30 @@ async function main() {
     await prisma.setting.create({ data: { key: COOKING_VIDEO_FLAG, value: new Date().toISOString() } });
   }
 
+  // One-time update: new photos for the home page welcome section (each only if the old default photo is still there).
+  const WELCOME_PHOTO_FLAG = "welcomeGroupPhoto2026";
+  if (!(await prisma.setting.findUnique({ where: { key: WELCOME_PHOTO_FLAG } }))) {
+    const row = await prisma.setting.findUnique({ where: { key: "content" } });
+    if (row) {
+      try {
+        const content = JSON.parse(row.value) as { welcome?: { image?: string; smallImage?: string } };
+        const w = content.welcome;
+        if (w) {
+          let changed = false;
+          if (!w.image || w.image === "/images/core-committee-award.jpg") (w.image = "/images/group-ips-felicitation.jpg"), (changed = true);
+          if (!w.smallImage || w.smallImage === "/images/lamp-lighting.jpg") (w.smallImage = "/images/lamp-lighting-felicitation.jpg"), (changed = true);
+          if (changed) {
+            await prisma.setting.update({ where: { key: "content" }, data: { value: JSON.stringify(content) } });
+            console.log("Home welcome photos updated");
+          }
+        }
+      } catch {
+        // content not readable: leave it, the admin can edit it
+      }
+    }
+    await prisma.setting.create({ data: { key: WELCOME_PHOTO_FLAG, value: new Date().toISOString() } });
+  }
+
   if ((await prisma.event.count()) === 0) {
     await prisma.event.createMany({
       data: [

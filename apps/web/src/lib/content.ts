@@ -151,8 +151,8 @@ export const DEFAULT_CONTENT: SiteContent = {
     eyebrow: "Welcome to Second Beginning",
     title: "Life after 50 is not an ending. It’s a new beginning.",
     text: "Second Beginning believes that a woman’s life does not stop after fulfilling her responsibilities towards her family, children and society. After years of dedicating themselves to others, women deserve an opportunity to rediscover their own identity.\n\nनई सोच • नई पहचान • नई उड़ान\nAge is just a number. Every woman deserves a new beginning.",
-    image: "/images/core-committee-award.jpg",
-    smallImage: "/images/lamp-lighting.jpg",
+    image: "/images/group-ips-felicitation.jpg",
+    smallImage: "/images/lamp-lighting-felicitation.jpg",
     badges: ["Launched 2 August 2026", "Section 8 not-for-profit", "NGO DARPAN registered"],
   },
   founder: {
